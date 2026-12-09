@@ -5,6 +5,7 @@ import { Avatar, Badge, Card, CardHeader, PageHeader, Skeleton } from '@/compone
 import { api } from '@/lib/api';
 import { can, useAuth } from '@/lib/auth';
 import { ago } from '@/lib/format';
+import { t, tr } from '@/lib/i18n';
 
 interface U {
   id: string;
@@ -38,16 +39,20 @@ export default function Settings() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Admin"
-        title="Team & audit"
-        subtitle="Three roles enforced on every API route, and an append-only audit trail the database refuses to edit."
+        eyebrow={t('Admin')}
+        title={t('Team & audit')}
+        subtitle={t(
+          'Three roles enforced on every API route, and an append-only audit trail the database refuses to edit.'
+        )}
       />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader
             icon={<Users className="h-4 w-4" />}
-            title="Members"
-            subtitle={`${users.data?.length ?? 0} people`}
+            title={t('Members')}
+            subtitle={t('{length} people', {
+              length: users.data?.length ?? 0
+            })}
           />
           <div className="space-y-2 px-4 pb-4">
             {users.isLoading && <Skeleton className="h-16" />}
@@ -61,14 +66,14 @@ export default function Settings() {
                   <div className="truncate text-sm font-medium text-white">{u.name}</div>
                   <div className="truncate text-xs text-ink-400">{u.email}</div>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <Badge
                     tone={u.role === 'owner' ? 'violet' : u.role === 'editor' ? 'blue' : 'default'}
                   >
-                    {u.role}
+                    {tr(u.role)}
                   </Badge>
                   <div className="mt-1 hidden text-[11px] text-ink-400 sm:block">
-                    {ROLE_INFO[u.role]}
+                    {tr(ROLE_INFO[u.role])}
                   </div>
                 </div>
               </div>
@@ -78,12 +83,12 @@ export default function Settings() {
         <Card>
           <CardHeader
             icon={<ScrollText className="h-4 w-4" />}
-            title="Audit log"
-            subtitle="Latest 100 events"
+            title={t('Audit log')}
+            subtitle={t('Latest 100 events')}
           />
           <div className="max-h-[520px] overflow-y-auto px-4 pb-4">
             {!can(me, 'owner') && (
-              <p className="text-sm text-ink-400">Only owners can read the audit log.</p>
+              <p className="text-sm text-ink-400">{t('Only owners can read the audit log.')}</p>
             )}
             {audit.data?.map((a) => (
               <div
@@ -92,7 +97,7 @@ export default function Settings() {
               >
                 <span className="w-36 shrink-0 font-mono text-xs text-neon-sky">{a.action}</span>
                 <span className="min-w-0 flex-1 truncate text-ink-200">
-                  {a.actor ?? 'system'}{' '}
+                  {a.actor ?? t('system')}{' '}
                   {a.target && (
                     <span className="font-mono text-xs text-ink-400">{a.target.slice(0, 36)}</span>
                   )}

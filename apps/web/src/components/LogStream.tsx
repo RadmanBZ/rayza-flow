@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import type { RunEvent } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
 
 const LEVEL: Record<string, string> = {
   info: 'text-sky-300',
@@ -25,6 +26,7 @@ export function LogStream({
   }, [events.length, follow]);
   return (
     <div
+      dir="ltr"
       className={cn('overflow-auto bg-ink-950/80 font-mono text-[11.5px] leading-[1.7]', className)}
     >
       {events.map((e) => (
@@ -43,10 +45,10 @@ export function LogStream({
             {String(new Date(e.createdAt).getMilliseconds()).padStart(3, '0')}
           </span>
           <span className={cn('w-10 shrink-0 uppercase', LEVEL[e.level])}>{e.level}</span>
-          <span className="min-w-0 break-words text-ink-100">{e.message}</span>
+          <span className="min-w-0 break-words text-ink-100">{tr(e.message)}</span>
         </motion.div>
       ))}
-      {events.length === 0 && <div className="px-4 py-3 text-ink-400">Waiting for events…</div>}
+      {events.length === 0 && <div className="px-4 py-3 text-ink-400">{t('Waiting for events…')}</div>}
       <div ref={end} />
     </div>
   );

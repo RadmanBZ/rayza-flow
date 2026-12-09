@@ -10,6 +10,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '@/lib/cn';
+import { tr } from '@/lib/i18n';
 
 export function Icon({ name, className }: { name: string; className?: string }) {
   const C = ICONS[name] ?? ICONS.Box!;
@@ -205,7 +206,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
       )}
     >
       <span className={cn('h-1.5 w-1.5 rounded-full', s.dot)} />
-      {s.label}
+      {tr(s.label)}
     </span>
   );
 }
@@ -345,14 +346,14 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
     <div className="relative">
       <select
         className={cn(
-          'h-10 w-full appearance-none rounded-xl border border-ink-600/60 bg-ink-900/70 pl-3 pr-9 text-sm text-white transition focus:border-neon-sky/60 focus:outline-none focus:ring-2 focus:ring-neon-sky/20',
+          'h-10 w-full appearance-none rounded-xl border border-ink-600/60 bg-ink-900/70 ps-3 pe-9 text-sm text-white transition focus:border-neon-sky/60 focus:outline-none focus:ring-2 focus:ring-neon-sky/20',
           className,
         )}
         {...rest}
       >
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" />
+      <ChevronDown className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-300" />
     </div>
   );
 }
@@ -385,7 +386,7 @@ export function Toggle({
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
         className={cn(
           'absolute top-0.5 h-5 w-5 rounded-full bg-white shadow',
-          checked ? 'left-[22px]' : 'left-0.5',
+          checked ? 'start-[22px]' : 'start-0.5',
         )}
       />
     </button>
@@ -450,7 +451,7 @@ export function Tabs<T extends string>({
             />
           )}
           <span className="relative flex items-center gap-1.5">
-            {it.label}
+            {tr(it.label)}
             {it.count !== undefined && (
               <span className="rounded-md bg-ink-700/80 px-1.5 text-[10px] text-ink-200">
                 {it.count}

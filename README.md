@@ -54,6 +54,7 @@ tables, and an editor that lays the graph out top to bottom so nodes stay readab
 | **Nodes** | HTTP request, Gemini (generate or classify, JSON mode), send email, If, Transform, Delay, RAYZA CRM (upsert contact, create lead, log activity, sync order) and RAYZA ERP (stock levels, low stock, invoices, receivables) |
 | **Observability** | Dashboard with throughput, success rate, p95, retries absorbed, busiest workflows, node latency and trigger mix; live run logs over SSE; run list with filters; worker heartbeats and queue depth |
 | **Admin** | Encrypted connections (credential vault), users and roles (owner, editor, viewer), append-only audit log, email outbox |
+| **Languages** | UI in English and Persian (فارسی) with a full right-to-left layout on laptop and mobile, Vazirmatn font, one-tap EN / فا switch that remembers your choice, Western digits in both; the workflow canvas keeps its left-to-right coordinates |
 | **UX** | 13 screens, 6 templates, command palette (⌘K), skeleton loading everywhere, motion with reduced-motion support, dark neon theme |
 
 ## Architecture

@@ -21,6 +21,7 @@ import { api, ApiError } from '@/lib/api';
 import { can, useAuth } from '@/lib/auth';
 import { ago } from '@/lib/format';
 import type { Credential } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
 
 const META: Record<
   CredentialType,
@@ -100,7 +101,7 @@ export default function Connections() {
   const create = useMutation({
     mutationFn: () => api.post('/credentials', { name, type, data }),
     onSuccess: () => {
-      toast.success('Connection saved and encrypted');
+      toast.success(t('Connection saved and encrypted'));
       setOpen(false);
       setName('');
       setData({});
@@ -116,22 +117,22 @@ export default function Connections() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Build"
-        title="Connections"
-        subtitle="Secrets are sealed with AES-256-GCM before they reach the database and are only decrypted inside a worker, for the step that uses them."
+        eyebrow={t('Build')}
+        title={t('Connections')}
+        subtitle={t(
+          'Secrets are sealed with AES-256-GCM before they reach the database and are only decrypted inside a worker, for the step that uses them.'
+        )}
         actions={
           can(me, 'owner') && (
             <Button
               variant="primary"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => setOpen(true)}
-            >
-              Add connection
-            </Button>
+            >{t('Add connection')}</Button>
           )
         }
       />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {q.isLoading &&
           Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-40 rounded-2xl" />)}
         {q.data?.map((c, i) => {
@@ -159,13 +160,13 @@ export default function Connections() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-semibold text-white">{c.name}</div>
-                  <div className="text-xs text-ink-400">{m?.label ?? c.type}</div>
+                  <div className="text-xs text-ink-400">{tr(m?.label) ?? c.type}</div>
                 </div>
                 {can(me, 'owner') && (
                   <button
                     onClick={() => del.mutate(c.id)}
                     className="rounded-lg p-1.5 text-ink-400 hover:bg-rose-500/10 hover:text-rose-300"
-                    aria-label="Delete"
+                    aria-label={t('Delete')}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -179,16 +180,19 @@ export default function Connections() {
                   </div>
                 ))}
                 <div className="flex justify-between gap-3">
-                  <span className="text-ink-400">secret</span>
+                  <span className="text-ink-400">{t('secret')}</span>
                   <span className="flex items-center gap-1 font-mono text-emerald-300">
-                    <Lock className="h-3 w-3" /> sealed
-                  </span>
+                    <Lock className="h-3 w-3" /> {t('sealed')}</span>
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-ink-700/50 pt-3 text-[11px] text-ink-400">
-                <span>used {ago(c.lastUsedAt)}</span>
+                <span>{t('used {ago}', {
+                    ago: ago(c.lastUsedAt)
+                  })}</span>
                 <Badge tone="blue">
-                  {c.usedBy} workflow{c.usedBy === 1 ? '' : 's'}
+                  {t(c.usedBy === 1 ? '{usedBy} workflow' : '{usedBy} workflows', {
+                    usedBy: c.usedBy
+                  })}
                 </Badge>
               </div>
             </Card>
@@ -198,12 +202,10 @@ export default function Connections() {
 
       <Card className="mt-6 flex items-start gap-3 p-5">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
-        <p className="text-sm text-ink-300">
-          The vault key is derived with HKDF from{' '}
-          <span className="font-mono text-ink-100">VAULT_KEY</span>; each secret has its own random
-          IV and an authentication tag, so tampering is detected. The API never returns a secret
-          after it is saved; only non-sensitive fields like base URLs are shown.
-        </p>
+        <p className="text-sm text-ink-300">{t('The vault key is derived with HKDF from')} 
+          <span className="font-mono text-ink-100">{t('VAULT_KEY')}</span>{t(
+          '; each secret has its own random IV and an authentication tag, so tampering is detected. The API never returns a secret after it is saved; only non-sensitive fields like base URLs are shown.'
+        )}</p>
       </Card>
 
       <AnimatePresence>
@@ -224,18 +226,17 @@ export default function Connections() {
             >
               <div className="mb-5 flex items-center justify-between">
                 <h3 className="flex items-center gap-2 text-lg font-semibold text-white">
-                  <KeyRound className="h-5 w-5 text-neon-sky" /> New connection
-                </h3>
+                  <KeyRound className="h-5 w-5 text-neon-sky" /> {t('New connection')}</h3>
                 <button
                   onClick={() => setOpen(false)}
                   className="rounded-lg p-1 text-ink-300"
-                  aria-label="Close"
+                  aria-label={t('Close')}
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="space-y-4">
-                <Field label="Type">
+                <Field label={t('Type')}>
                   <Select
                     value={type}
                     onChange={(e) => {
@@ -243,27 +244,27 @@ export default function Connections() {
                       setData({});
                     }}
                   >
-                    {CREDENTIAL_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {META[t].label}
+                    {CREDENTIAL_TYPES.map((tx) => (
+                      <option key={tx} value={tx}>
+                        {tr(META[tx].label)}
                       </option>
                     ))}
                   </Select>
                 </Field>
-                <Field label="Name">
+                <Field label={t('Name')}>
                   <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Production CRM"
+                    placeholder={t('Production CRM')}
                   />
                 </Field>
                 {META[type].fields.map((f) => (
-                  <Field key={f.key} label={f.label}>
+                  <Field key={f.key} label={tr(f.label)}>
                     <Input
                       type={f.secret ? 'password' : 'text'}
                       value={data[f.key] ?? ''}
                       onChange={(e) => setData({ ...data, [f.key]: e.target.value })}
-                      placeholder={f.placeholder}
+                      placeholder={tr(f.placeholder)}
                       autoComplete="off"
                     />
                   </Field>
@@ -273,9 +274,7 @@ export default function Connections() {
                   className="w-full"
                   loading={create.isPending}
                   onClick={() => create.mutate()}
-                >
-                  Save encrypted
-                </Button>
+                >{t('Save encrypted')}</Button>
               </div>
             </motion.div>
           </motion.div>

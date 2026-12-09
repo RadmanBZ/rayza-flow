@@ -14,6 +14,7 @@ import {
 import { api } from '@/lib/api';
 import { can, useAuth } from '@/lib/auth';
 import { ago, dateTime, duration } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 interface Schedule {
   workflowId: string;
@@ -31,14 +32,14 @@ interface Schedule {
 
 function describe(cron: string): string {
   const [m, h, dom, , dow] = cron.split(/\s+/);
-  if (m?.startsWith('*/')) return `Every ${m.slice(2)} minutes`;
+  if (m?.startsWith('*/')) return t('Every {minutes} minutes', { minutes: m.slice(2) });
   const time =
     h && m && /^\d+$/.test(h) && /^\d+$/.test(m)
       ? `${h.padStart(2, '0')}:${m.padStart(2, '0')}`
       : null;
-  if (time && dow === '1-5') return `Weekdays at ${time}`;
-  if (time && dow === '1') return `Mondays at ${time}`;
-  if (time && dom === '*' && dow === '*') return `Daily at ${time}`;
+  if (time && dow === '1-5') return t('Weekdays at {time}', { time });
+  if (time && dow === '1') return t('Mondays at {time}', { time });
+  if (time && dom === '*' && dow === '*') return t('Daily at {time}', { time });
   return cron;
 }
 
@@ -57,11 +58,13 @@ export default function Schedules() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Operate"
-        title="Schedules"
-        subtitle="Cron triggers, evaluated in each workflow's time zone. Every tick creates exactly one run, no matter how many workers are up."
+        eyebrow={t('Operate')}
+        title={t('Schedules')}
+        subtitle={t(
+          'Cron triggers, evaluated in each workflow\'s time zone. Every tick creates exactly one run, no matter how many workers are up.'
+        )}
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {q.isLoading &&
           Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
         {q.data?.map((s, i) => (
@@ -99,15 +102,13 @@ export default function Schedules() {
                 <Toggle
                   checked={s.enabled}
                   onChange={() => toggle.mutate(s.workflowId)}
-                  label="Enabled"
+                  label={t('Enabled')}
                 />
               )}
             </div>
             <div className="mt-4 grid grid-cols-2 gap-4">
               <div>
-                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
-                  Next ticks
-                </div>
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">{t('Next ticks')}</div>
                 <div className="space-y-1">
                   {s.upcoming.slice(0, 4).map((u, k) => (
                     <div key={u} className="flex items-center gap-2 text-xs">
@@ -122,13 +123,11 @@ export default function Schedules() {
                       {k === 0 && <span className="text-neon-cyan">{ago(u)}</span>}
                     </div>
                   ))}
-                  {!s.upcoming.length && <div className="text-xs text-amber-300">Paused</div>}
+                  {!s.upcoming.length && <div className="text-xs text-amber-300">{t('Paused')}</div>}
                 </div>
               </div>
               <div>
-                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
-                  Recent runs
-                </div>
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">{t('Recent runs')}</div>
                 <div className="flex gap-1">
                   {s.recent.map((r, k) => (
                     <StatusDot key={k} status={r} className="h-3 w-3 rounded-sm" />
@@ -138,8 +137,10 @@ export default function Schedules() {
                   <Link
                     to={`/runs/${s.lastRun.id}`}
                     className="mt-2 block text-xs text-ink-300 hover:text-white"
-                  >
-                    Last {ago(s.lastRun.createdAt)} · {duration(s.lastRun.durationMs)}
+                  >{t('Last {ago} · {duration}', {
+                      ago: ago(s.lastRun.createdAt),
+                      duration: duration(s.lastRun.durationMs)
+                    })}
                   </Link>
                 )}
               </div>
@@ -150,8 +151,8 @@ export default function Schedules() {
       {q.data?.length === 0 && (
         <EmptyState
           icon="Clock"
-          title="No schedules"
-          body="Add a Schedule trigger to a workflow and publish it."
+          title={t('No schedules')}
+          body={t('Add a Schedule trigger to a workflow and publish it.')}
         />
       )}
     </Page>

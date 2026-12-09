@@ -1,11 +1,12 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/vazirmatn';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   --color-ink-950: #02040d;
@@ -214,3 +215,20 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ---------- Persian (fa) + RTL ---------- */
+/* Hidden for a frame while a saved Persian preference is applied (see I18N_BOOT_SCRIPT). */
+html.i18n-pending body { visibility: hidden; }
+/* Persian is a cursive script: tracking would break letter joins. */
+html[dir='rtl'] body, html[dir='rtl'] body * { letter-spacing: normal !important; }
+html[dir='rtl'] body { line-height: 1.6; }
+/* Charts keep a left-to-right time axis; their HTML tooltips and legends stay RTL. */
+html[dir='rtl'] .recharts-surface { direction: ltr; }
+/* Numbers, codes and amounts never get reordered by the bidi algorithm. */
+html[dir='rtl'] .num, html[dir='rtl'] .tabular-nums, html[dir='rtl'] .font-mono, html[dir='rtl'] code, html[dir='rtl'] kbd { unicode-bidi: isolate; }
+html[dir='rtl'] span.num, html[dir='rtl'] span.tabular-nums { direction: ltr; }
+html[dir='rtl'] .truncate:not(.text-center):not(.text-end) { unicode-bidi: plaintext; text-align: right; }
+html[dir='rtl'] pre { direction: ltr; text-align: left; }
+/* The workflow canvas keeps its left-to-right coordinate system. */
+html[dir='rtl'] .react-flow { direction: ltr; }

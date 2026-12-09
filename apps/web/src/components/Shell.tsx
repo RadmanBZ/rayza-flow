@@ -29,6 +29,8 @@ import { useLiveFeed } from '@/lib/live';
 import type { WorkflowSummary } from '@/lib/types';
 import { Wordmark } from './Logo';
 import { Avatar, Button, Kbd } from './ui';
+import { isRtl, t, tr } from '@/lib/i18n';
+import { LangSwitch } from './LangSwitch';
 
 const NAV = [
   { group: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: LayoutDashboard }] },
@@ -69,7 +71,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
       {NAV.map((g) => (
         <div key={g.group}>
           <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-400">
-            {g.group}
+            {tr(g.group)}
           </div>
           <div className="space-y-0.5">
             {g.items.map((it) => (
@@ -99,7 +101,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
                     {isActive && (
                       <motion.span
                         layoutId="nav-bar"
-                        className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-neon-cyan to-neon-violet shadow-[0_0_12px_rgb(56_189_248)]"
+                        className="absolute -start-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-e-full bg-gradient-to-b from-neon-cyan to-neon-violet shadow-[0_0_12px_rgb(56_189_248)]"
                       />
                     )}
                     <it.icon
@@ -108,7 +110,7 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
                         isActive ? 'text-neon-sky' : 'text-ink-400 group-hover:text-ink-200',
                       )}
                     />
-                    <span className="relative flex-1">{it.label}</span>
+                    <span className="relative flex-1">{tr(it.label)}</span>
                     {it.badge === 'dlq' && !!dlq && (
                       <span className="relative rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-300 ring-1 ring-rose-500/40">
                         {dlq}
@@ -146,7 +148,7 @@ function LiveIndicator({ connected }: { connected: boolean }) {
           )}
         />
       </span>
-      {connected ? 'Live' : 'Offline'}
+      {connected ? t('Live') : t('Offline')}
     </div>
   );
 }
@@ -180,23 +182,21 @@ function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (v: boolean
             onClick={(e) => e.stopPropagation()}
           >
             <Command
-              label="Command palette"
+              label={t('Command palette')}
               className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.18em] [&_[cmdk-group-heading]]:text-ink-400"
             >
               <div className="flex items-center gap-3 border-b border-ink-700/60 px-4">
                 <Search className="h-4 w-4 text-neon-sky" />
                 <Command.Input
                   autoFocus
-                  placeholder="Search workflows, pages, actions…"
+                  placeholder={t('Search workflows, pages, actions…')}
                   className="h-14 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-ink-400"
                 />
-                <Kbd>esc</Kbd>
+                <Kbd>{t('esc')}</Kbd>
               </div>
               <Command.List className="max-h-[50vh] overflow-auto p-2">
-                <Command.Empty className="p-6 text-center text-sm text-ink-300">
-                  Nothing found.
-                </Command.Empty>
-                <Command.Group heading="Workflows">
+                <Command.Empty className="p-6 text-center text-sm text-ink-300">{t('Nothing found.')}</Command.Empty>
+                <Command.Group heading={t('Workflows')}>
                   {(wfs.data ?? []).map((w) => (
                     <Command.Item
                       key={w.id}
@@ -209,7 +209,7 @@ function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (v: boolean
                     </Command.Item>
                   ))}
                 </Command.Group>
-                <Command.Group heading="Go to">
+                <Command.Group heading={t('Go to')}>
                   {NAV.flatMap((g) => g.items).map((it) => (
                     <Command.Item
                       key={it.to}
@@ -218,7 +218,7 @@ function CommandPalette({ open, setOpen }: { open: boolean; setOpen: (v: boolean
                       className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-200 data-[selected=true]:bg-neon-blue/15 data-[selected=true]:text-white"
                     >
                       <it.icon className="h-4 w-4 text-ink-300" />
-                      {it.label}
+                      {tr(it.label)}
                     </Command.Item>
                   ))}
                 </Command.Group>
@@ -267,12 +267,12 @@ export function Shell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className={cn('min-h-screen', !fullBleed && 'lg:pl-64')}>
+    <div className={cn('min-h-screen', !fullBleed && 'lg:ps-64')}>
       <DemoBanner />
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-ink-700/50 bg-gradient-to-b from-ink-900/90 via-ink-950/90 to-ink-950/95 backdrop-blur-xl lg:flex',
+          'fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-ink-700/50 bg-gradient-to-b from-ink-900/90 via-ink-950/90 to-ink-950/95 backdrop-blur-xl lg:flex',
           fullBleed && 'lg:hidden',
         )}
       >
@@ -288,14 +288,14 @@ export function Shell({ children }: { children: ReactNode }) {
             <Avatar name={me?.name ?? '?'} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium text-white">{me?.name}</div>
-              <div className="truncate text-[11px] capitalize text-ink-400">{me?.role}</div>
+              <div className="truncate text-[11px] capitalize text-ink-400">{tr(me?.role)}</div>
             </div>
             <button
               onClick={logout}
               className="rounded-lg p-2 text-ink-300 hover:bg-ink-700 hover:text-white"
-              aria-label="Sign out"
+              aria-label={t('Sign out')}
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className='h-4 w-4 rtl:-scale-x-100' />
             </button>
           </div>
         </div>
@@ -312,7 +312,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             className="rounded-lg p-1.5 text-ink-200 lg:hidden"
             onClick={() => setDrawer(true)}
-            aria-label="Open menu"
+            aria-label={t('Open menu')}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -321,22 +321,23 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <button
             onClick={() => setPalette(true)}
-            className="ml-auto hidden h-10 w-full max-w-sm items-center gap-3 rounded-xl border border-ink-600/50 bg-ink-900/60 px-3 text-sm text-ink-400 transition hover:border-neon-blue/40 sm:flex lg:ml-0"
+            className="ms-auto hidden h-10 w-full max-w-sm items-center gap-3 rounded-xl border border-ink-600/50 bg-ink-900/60 px-3 text-sm text-ink-400 transition hover:border-neon-blue/40 sm:flex lg:ms-0"
           >
             <Search className="h-4 w-4" />
-            <span className="flex-1 text-left">Search workflows and pages</span>
+            <span className="flex-1 text-start">{t('Search workflows and pages')}</span>
             <Kbd>⌘K</Kbd>
           </button>
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <div className="ms-auto flex items-center gap-2 sm:gap-3">
+            <LangSwitch tone="dark" />
             <LiveIndicator connected={connected} />
             <button
               onClick={() => nav('/dead-letters')}
               className="relative rounded-xl p-2 text-ink-300 transition hover:bg-ink-800 hover:text-white"
-              aria-label="Dead letters"
+              aria-label={t('Dead letters')}
             >
               <Bell className="h-[18px] w-[18px]" />
               {!!dlq && (
-                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_8px_rgb(251_113_133)]" />
+                <span className="absolute end-1 top-1 h-2 w-2 rounded-full bg-rose-400 shadow-[0_0_8px_rgb(251_113_133)]" />
               )}
             </button>
             <Button
@@ -345,11 +346,9 @@ export function Shell({ children }: { children: ReactNode }) {
               className="hidden sm:inline-flex"
               icon={<Plus className="h-4 w-4" />}
               onClick={() => nav('/templates')}
-            >
-              New workflow
-            </Button>
+            >{t('New workflow')}</Button>
             <div className="relative lg:hidden">
-              <button onClick={() => setMenu((v) => !v)} aria-label="Account">
+              <button onClick={() => setMenu((v) => !v)} aria-label={t('Account')}>
                 <Avatar name={me?.name ?? '?'} />
               </button>
               <AnimatePresence>
@@ -358,15 +357,14 @@ export function Shell({ children }: { children: ReactNode }) {
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="glass absolute right-0 top-11 w-48 rounded-xl p-1.5"
+                    className="glass absolute end-0 top-11 w-48 rounded-xl p-1.5"
                   >
                     <div className="px-3 py-2 text-xs text-ink-300">{me?.email}</div>
                     <button
                       onClick={logout}
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-100 hover:bg-ink-700/60"
                     >
-                      <LogOut className="h-4 w-4" /> Sign out
-                    </button>
+                      <LogOut className='h-4 w-4 rtl:-scale-x-100' /> {t('Sign out')}</button>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -389,11 +387,11 @@ export function Shell({ children }: { children: ReactNode }) {
       {!fullBleed && (
         <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-ink-700/50 bg-ink-950/85 backdrop-blur-xl lg:hidden">
           <div className="grid grid-cols-5">
-            {MOBILE_TABS.map((t) => (
+            {MOBILE_TABS.map((tx) => (
               <NavLink
-                key={t.to}
-                to={t.to}
-                end={t.to === '/'}
+                key={tx.to}
+                to={tx.to}
+                end={tx.to === '/'}
                 className="relative flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium"
               >
                 {({ isActive }) => (
@@ -405,16 +403,16 @@ export function Shell({ children }: { children: ReactNode }) {
                       />
                     )}
                     <span className="relative">
-                      <t.icon
+                      <tx.icon
                         className={cn('h-5 w-5', isActive ? 'text-neon-sky' : 'text-ink-400')}
                       />
-                      {t.to === '/dead-letters' && !!dlq && (
-                        <span className="absolute -right-2 -top-1 rounded-full bg-rose-500 px-1 text-[9px] text-white">
+                      {tx.to === '/dead-letters' && !!dlq && (
+                        <span className="absolute -end-2 -top-1 rounded-full bg-rose-500 px-1 text-[9px] text-white">
                           {dlq}
                         </span>
                       )}
                     </span>
-                    <span className={isActive ? 'text-white' : 'text-ink-400'}>{t.label}</span>
+                    <span className={isActive ? 'text-white' : 'text-ink-400'}>{tr(tx.label)}</span>
                   </>
                 )}
               </NavLink>
@@ -423,9 +421,7 @@ export function Shell({ children }: { children: ReactNode }) {
               onClick={() => setDrawer(true)}
               className="flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium text-ink-400"
             >
-              <Menu className="h-5 w-5" />
-              More
-            </button>
+              <Menu className="h-5 w-5" />{t('More')}</button>
           </div>
         </nav>
       )}
@@ -442,10 +438,10 @@ export function Shell({ children }: { children: ReactNode }) {
               onClick={() => setDrawer(false)}
             />
             <motion.aside
-              className="fixed inset-y-0 left-0 z-50 flex w-[82%] max-w-xs flex-col border-r border-ink-700/60 bg-gradient-to-b from-ink-900 to-ink-950 lg:hidden"
-              initial={{ x: '-100%' }}
+              className="fixed inset-y-0 start-0 z-50 flex w-[82%] max-w-xs flex-col border-e border-ink-700/60 bg-gradient-to-b from-ink-900 to-ink-950 lg:hidden"
+              initial={{ x: isRtl() ? '100%' : '-100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
+              exit={{ x: isRtl() ? '100%' : '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 36 }}
             >
               <div className="flex items-center justify-between px-5 py-5">
@@ -453,7 +449,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <button
                   onClick={() => setDrawer(false)}
                   className="rounded-lg p-1.5 text-ink-300"
-                  aria-label="Close menu"
+                  aria-label={t('Close menu')}
                 >
                   <X className="h-5 w-5" />
                 </button>

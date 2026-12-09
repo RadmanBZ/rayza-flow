@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Page } from '@/components/Shell';
 import { Badge, Button, Card, Icon, PageHeader, stagger } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
+import { t, tr } from '@/lib/i18n';
 
 function MiniGraph({ t }: { t: WorkflowTemplate }) {
   const xs = t.graph.nodes.map((n) => n.position.x);
@@ -71,10 +72,10 @@ function MiniGraph({ t }: { t: WorkflowTemplate }) {
 export default function Templates() {
   const nav = useNavigate();
   const create = useMutation({
-    mutationFn: (t: WorkflowTemplate | null) =>
+    mutationFn: (tx: WorkflowTemplate | null) =>
       api.post<{ id: string }>(
         '/workflows',
-        t ? { name: t.name, templateId: t.id } : { name: 'Untitled workflow' },
+        tx ? { name: tx.name, templateId: tx.id } : { name: 'Untitled workflow' },
       ),
     onSuccess: (r) => nav(`/workflows/${r.id}`),
     onError: (e) => toast.error((e as ApiError).message),
@@ -82,23 +83,23 @@ export default function Templates() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Build"
-        title="Start from a template"
-        subtitle="Production-shaped workflows for RAYZA CRM, RAYZA ERP and Gemini. Every template passes the same validation as a hand-built flow."
+        eyebrow={t('Build')}
+        title={t('Start from a template')}
+        subtitle={t(
+          'Production-shaped workflows for RAYZA CRM, RAYZA ERP and Gemini. Every template passes the same validation as a hand-built flow.'
+        )}
         actions={
           <Button
             icon={<FilePlus2 className="h-4 w-4" />}
             onClick={() => create.mutate(null)}
             loading={create.isPending && !create.variables}
-          >
-            Blank workflow
-          </Button>
+          >{t('Blank workflow')}</Button>
         }
       />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {TEMPLATES.map((t, i) => (
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {TEMPLATES.map((tx, i) => (
           <Card
-            key={t.id}
+            key={tx.id}
             glow
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -109,14 +110,14 @@ export default function Templates() {
             <div className="relative h-36 border-b border-ink-700/50 bg-[radial-gradient(70%_80%_at_50%_30%,rgb(59_130_246/0.18),transparent)]">
               <div className="grid-bg absolute inset-0 opacity-40" />
               <motion.div className="relative h-full" whileHover={{ scale: 1.03 }}>
-                <MiniGraph t={t} />
+                <MiniGraph t={tx} />
               </motion.div>
             </div>
             <div className="flex flex-1 flex-col p-5">
-              <h3 className="font-semibold text-white">{t.name}</h3>
-              <p className="mt-1 flex-1 text-sm text-ink-300">{t.description}</p>
+              <h3 className="font-semibold text-white">{tr(tx.name)}</h3>
+              <p className="mt-1 flex-1 text-sm text-ink-300">{tr(tx.description)}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {[...new Set(t.graph.nodes.map((n) => n.type))].map((ty) => {
+                {[...new Set(tx.graph.nodes.map((n) => n.type))].map((ty) => {
                   const d = getNodeDefinition(ty);
                   return (
                     <span
@@ -126,14 +127,14 @@ export default function Templates() {
                       <span style={{ color: d?.accent }}>
                         <Icon name={d?.icon ?? 'Box'} className="h-3 w-3" />
                       </span>
-                      {d?.label}
+                      {tr(d?.label)}
                     </span>
                   );
                 })}
               </div>
               <div className="mt-4 flex items-center justify-between">
                 <div className="flex gap-1">
-                  {t.tags.map((tag) => (
+                  {tx.tags.map((tag) => (
                     <Badge key={tag} tone="blue">
                       #{tag}
                     </Badge>
@@ -142,10 +143,9 @@ export default function Templates() {
                 <Button
                   size="sm"
                   variant="primary"
-                  loading={create.isPending && create.variables?.id === t.id}
-                  onClick={() => create.mutate(t)}
-                >
-                  Use <ArrowRight className="h-3.5 w-3.5" />
+                  loading={create.isPending && create.variables?.id === tx.id}
+                  onClick={() => create.mutate(tx)}
+                >{t('Use')} <ArrowRight className='h-3.5 w-3.5 rtl:-scale-x-100' />
                 </Button>
               </div>
             </div>

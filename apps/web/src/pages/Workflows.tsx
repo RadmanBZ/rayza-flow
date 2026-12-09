@@ -21,6 +21,7 @@ import {
 import { api } from '@/lib/api';
 import { ago, duration, num } from '@/lib/format';
 import type { WorkflowSummary } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
 
 function Spark({ data }: { data: number[] }) {
   const max = Math.max(1, ...data);
@@ -58,25 +59,25 @@ export default function Workflows() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Build"
-        title="Workflows"
-        subtitle="Versioned automations. Edit the draft freely; runs always use a published, immutable version."
+        eyebrow={t('Build')}
+        title={t('Workflows')}
+        subtitle={t(
+          'Versioned automations. Edit the draft freely; runs always use a published, immutable version.'
+        )}
         actions={
           <Button
             variant="primary"
             icon={<Plus className="h-4 w-4" />}
             onClick={() => nav('/templates')}
-          >
-            New workflow
-          </Button>
+          >{t('New workflow')}</Button>
         }
       />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <Input
-            className="pl-9"
-            placeholder="Search by name or tag"
+            className="ps-9"
+            placeholder={t('Search by name or tag')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -86,15 +87,15 @@ export default function Workflows() {
           onChange={setFilter}
           className="overflow-x-auto"
           items={[
-            { value: 'all', label: 'All', count: list.data?.length },
-            { value: 'active', label: 'Active', count: count('active') },
-            { value: 'paused', label: 'Paused', count: count('paused') },
-            { value: 'draft', label: 'Draft', count: count('draft') },
+            { value: 'all', label: t('All'), count: list.data?.length },
+            { value: 'active', label: t('Active'), count: count('active') },
+            { value: 'paused', label: t('Paused'), count: count('paused') },
+            { value: 'draft', label: t('Draft'), count: count('draft') },
           ]}
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {list.isLoading &&
           Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className="h-[214px] rounded-2xl" />
@@ -132,18 +133,18 @@ export default function Workflows() {
                         {w.name}
                       </h3>
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-ink-300">{w.description}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-ink-300">{tr(w.description)}</p>
                   </div>
                   <StatusBadge status={w.status} className="shrink-0" />
                 </div>
                 <div className="mt-4 flex items-end justify-between gap-4">
                   <div className="grid flex-1 grid-cols-3 gap-2 text-xs">
                     <div>
-                      <div className="text-ink-400">Runs 7d</div>
+                      <div className="text-ink-400">{t('Runs 7d')}</div>
                       <div className="mt-0.5 font-semibold text-white">{num(w.runs7d)}</div>
                     </div>
                     <div>
-                      <div className="text-ink-400">Success</div>
+                      <div className="text-ink-400">{t('Success')}</div>
                       <div
                         className={`mt-0.5 font-semibold ${rate !== null && rate < 0.97 ? 'text-amber-300' : 'text-emerald-300'}`}
                       >
@@ -162,18 +163,24 @@ export default function Workflows() {
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-700/50 pt-3 text-[11px] text-ink-400">
                   {w.lastStatus && (
                     <span className="flex items-center gap-1.5">
-                      <StatusDot status={w.lastStatus} /> last run {ago(w.lastRunAt)}
+                      <StatusDot status={w.lastStatus} /> {t('last run {ago}', {
+                      ago: ago(w.lastRunAt)
+                    })}
                     </span>
                   )}
                   {w.nextFireAt && (
                     <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" /> next {ago(w.nextFireAt)}
+                      <Clock className="h-3 w-3" /> {t('next {ago}', {
+                      ago: ago(w.nextFireAt)
+                    })}
                     </span>
                   )}
-                  <span>{w.nodeCount} nodes</span>
+                  <span>{t('{nodeCount} nodes', {
+                      nodeCount: w.nodeCount
+                    })}</span>
                   {w.publishedVersion && <Badge tone="cyan">v{w.publishedVersion}</Badge>}
-                  {w.tags.slice(0, 3).map((t) => (
-                    <Badge key={t}>#{t}</Badge>
+                  {w.tags.slice(0, 3).map((tx) => (
+                    <Badge key={tx}>#{tx}</Badge>
                   ))}
                 </div>
               </Link>
@@ -184,12 +191,10 @@ export default function Workflows() {
       {list.data && items.length === 0 && (
         <EmptyState
           icon="Workflow"
-          title="No workflows match"
-          body="Try another filter or start from a template."
+          title={t('No workflows match')}
+          body={t('Try another filter or start from a template.')}
           action={
-            <Button variant="primary" onClick={() => nav('/templates')}>
-              Browse templates
-            </Button>
+            <Button variant="primary" onClick={() => nav('/templates')}>{t('Browse templates')}</Button>
           }
         />
       )}

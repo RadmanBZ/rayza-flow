@@ -8,6 +8,8 @@ import { Button, Input } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { Me } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
+import { LangSwitch } from '@/components/LangSwitch';
 
 const NODES = [
   { x: 40, y: 150, label: 'Webhook', c: '#38bdf8' },
@@ -87,7 +89,7 @@ function HeroGraph() {
             fontFamily="Inter Variable, sans-serif"
             fontWeight="600"
           >
-            {n.label}
+            {tr(n.label)}
           </text>
         </motion.g>
       ))}
@@ -123,10 +125,10 @@ export function LoginPage() {
 
   return (
     <div className="relative grid min-h-screen overflow-hidden lg:grid-cols-[1.15fr_1fr]">
-      <div className="pointer-events-none absolute -left-40 top-1/3 h-[480px] w-[480px] rounded-full bg-neon-blue/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-20 -top-20 h-[420px] w-[420px] rounded-full bg-neon-violet/20 blur-[120px]" />
+      <div className="pointer-events-none absolute -start-40 top-1/3 h-[480px] w-[480px] rounded-full bg-neon-blue/20 blur-[120px]" />
+      <div className="pointer-events-none absolute -end-20 -top-20 h-[420px] w-[420px] rounded-full bg-neon-violet/20 blur-[120px]" />
 
-      <section className="relative hidden flex-col justify-between border-r border-ink-700/40 p-12 lg:flex">
+      <section className="relative hidden flex-col justify-between border-e border-ink-700/40 p-12 lg:flex">
         <div className="grid-bg absolute inset-0 opacity-40 [mask-image:radial-gradient(70%_60%_at_50%_45%,#000,transparent)]" />
         <div className="relative">
           <Wordmark />
@@ -136,13 +138,11 @@ export function LoginPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             className="max-w-lg text-[44px] font-semibold leading-[1.08] tracking-tight text-white"
-          >
-            Automations that <span className="text-gradient">never drop a beat.</span>
+          >{t('Automations that')} <span className="text-gradient">{t('never drop a beat.')}</span>
           </motion.h1>
-          <p className="mt-4 max-w-md text-base text-ink-300">
-            Durable workflows with retries, idempotency and a dead-letter queue, wired into RAYZA
-            CRM, RAYZA ERP and Gemini.
-          </p>
+          <p className="mt-4 max-w-md text-base text-ink-300">{t(
+            'Durable workflows with retries, idempotency and a dead-letter queue, wired into RAYZA CRM, RAYZA ERP and Gemini.'
+          )}</p>
           <div className="mt-10 max-w-xl">
             <HeroGraph />
           </div>
@@ -163,6 +163,7 @@ export function LoginPage() {
       </section>
 
       <section className="relative flex items-center justify-center p-6">
+        <LangSwitch tone="dark" className="absolute end-5 top-5 z-10" />
         <motion.div
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -173,31 +174,31 @@ export function LoginPage() {
             <Wordmark />
           </div>
           <div className="glass glow-border rounded-3xl p-7">
-            <h2 className="text-xl font-semibold text-white">Welcome back</h2>
-            <p className="mt-1 text-sm text-ink-300">Sign in to your automation workspace.</p>
+            <h2 className="text-xl font-semibold text-white">{t('Welcome back')}</h2>
+            <p className="mt-1 text-sm text-ink-300">{t('Sign in to your automation workspace.')}</p>
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                <Mail className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <Input
-                  className="pl-9"
+                  className="ps-9"
                   type="email"
                   autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  aria-label="Email"
+                  placeholder='you@company.com'
+                  aria-label={t('Email')}
                 />
               </div>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                <Lock className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <Input
-                  className="pl-9"
+                  className="ps-9"
                   type="password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
-                  aria-label="Password"
+                  placeholder={t('Password')}
+                  aria-label={t('Password')}
                 />
               </div>
               {error && (
@@ -209,12 +210,10 @@ export function LoginPage() {
                   {error}
                 </motion.p>
               )}
-              <Button variant="primary" size="lg" className="w-full" loading={busy}>
-                Sign in <ArrowRight className="h-4 w-4" />
+              <Button variant="primary" size="lg" className="w-full" loading={busy}>{t('Sign in')} <ArrowRight className='h-4 w-4 rtl:-scale-x-100' />
               </Button>
             </form>
-            <div className="mt-6 rounded-xl border border-dashed border-ink-600/70 p-3 text-[11px] text-ink-300">
-              Demo: <span className="font-mono text-ink-100">admin@rayza.demo</span> /{' '}
+            <div className="mt-6 rounded-xl border border-dashed border-ink-600/70 p-3 text-[11px] text-ink-300">{t('Demo:')} <span className="font-mono text-ink-100">admin@rayza.demo</span>/{' '}
               <span className="font-mono text-ink-100">Rayza-Demo-2026</span>
             </div>
           </div>

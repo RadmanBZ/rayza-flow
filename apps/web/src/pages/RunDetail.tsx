@@ -34,6 +34,7 @@ import { dateTime, duration } from '@/lib/format';
 import type { RunDetail as R, Step } from '@/lib/types';
 import { useRunStream } from '@/lib/useRunStream';
 import { TriggerChip } from './Runs';
+import { t, tr } from '@/lib/i18n';
 
 const nodeTypes = { flow: FlowNode };
 const BAR: Record<string, string> = {
@@ -78,7 +79,7 @@ function Timeline({
             key={s.id}
             onClick={() => onPick(s)}
             className={cn(
-              'grid w-full grid-cols-[minmax(0,150px)_1fr_64px] items-center gap-3 rounded-lg px-2 py-1.5 text-left transition hover:bg-ink-800/60',
+              'grid w-full grid-cols-[minmax(0,150px)_1fr_64px] items-center gap-3 rounded-lg px-2 py-1.5 text-start transition hover:bg-ink-800/60',
               picked === s.nodeId && 'bg-neon-blue/10 ring-1 ring-neon-blue/30',
             )}
           >
@@ -106,13 +107,13 @@ function Timeline({
                 />
               )}
               {s.attempt > 1 && (
-                <span className="absolute right-1 top-1/2 -translate-y-1/2 text-[9px] font-bold text-amber-300">
+                <span className="absolute end-1 top-1/2 -translate-y-1/2 text-[9px] font-bold text-amber-300">
                   ×{s.attempt}
                 </span>
               )}
             </span>
-            <span className="text-right font-mono text-[11px] text-ink-300">
-              {s.status === 'skipped' ? 'skip' : duration(s.durationMs)}
+            <span className="text-end font-mono text-[11px] text-ink-300">
+              {s.status === 'skipped' ? t('skip') : duration(s.durationMs)}
             </span>
           </button>
         );
@@ -235,24 +236,28 @@ export default function RunDetail() {
             to="/runs"
             className="mb-3 inline-flex items-center gap-1.5 text-xs text-ink-300 hover:text-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> All runs
-          </Link>
+            <ArrowLeft className='h-3.5 w-3.5 rtl:-scale-x-100' /> {t('All runs')}</Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-white">{run.workflowName}</h1>
             <StatusBadge status={run.status} />
             {run.replayOf && (
               <Link to={`/runs/${run.replayOf}`}>
-                <Badge tone="violet">replay of {run.replayOf.slice(0, 8)}</Badge>
+                <Badge tone="violet">{t('replay of {replayOf}', {
+                    replayOf: run.replayOf.slice(0, 8)
+                  })}</Badge>
               </Link>
             )}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-400">
             <span className="font-mono text-ink-300">{run.id}</span>
             <TriggerChip trigger={run.trigger} />
-            <span>{run.isTest ? 'draft test run' : `version ${run.version}`}</span>
-            <span>started {dateTime(run.startedAt ?? run.createdAt)}</span>
-            <span>
-              duration <span className="font-mono text-ink-200">{duration(run.durationMs)}</span>
+            <span>{run.isTest ? t('draft test run') : t('version {version}', {
+              version: run.version
+            })}</span>
+            <span>{t('started {dateTime}', {
+                dateTime: dateTime(run.startedAt ?? run.createdAt)
+              })}</span>
+            <span>{t('duration')} <span className="font-mono text-ink-200">{duration(run.durationMs)}</span>
             </span>
           </div>
         </div>
@@ -262,18 +267,14 @@ export default function RunDetail() {
             variant="ghost"
             icon={<Workflow className="h-4 w-4" />}
             onClick={() => nav(`/workflows/${run.workflowId}`)}
-          >
-            Open workflow
-          </Button>
+          >{t('Open workflow')}</Button>
           {run.deadLetter && run.deadLetter.status === 'open' && (
             <Button
               size="sm"
               variant="danger"
               icon={<Inbox className="h-4 w-4" />}
               onClick={() => nav('/dead-letters')}
-            >
-              In dead-letter queue
-            </Button>
+            >{t('In dead-letter queue')}</Button>
           )}
           {live && can(me, 'editor') && (
             <Button
@@ -282,9 +283,7 @@ export default function RunDetail() {
               icon={<Ban className="h-4 w-4" />}
               loading={cancel.isPending}
               onClick={() => cancel.mutate()}
-            >
-              Cancel
-            </Button>
+            >{t('Cancel')}</Button>
           )}
           {!live && can(me, 'editor') && (
             <Button
@@ -293,9 +292,7 @@ export default function RunDetail() {
               icon={<RotateCcw className="h-4 w-4" />}
               loading={rerun.isPending}
               onClick={() => rerun.mutate()}
-            >
-              Run again
-            </Button>
+            >{t('Run again')}</Button>
           )}
         </div>
       </div>
@@ -306,19 +303,21 @@ export default function RunDetail() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-4 rounded-2xl border border-rose-500/30 bg-gradient-to-r from-rose-500/15 to-transparent p-4 text-sm text-rose-100"
         >
-          <span className="font-semibold">{run.error.nodeName ?? 'Run'} failed:</span>{' '}
-          {run.error.message}
+          <span className="font-semibold">{t('{nodeName} failed:', {
+              nodeName: run.error.nodeName ?? 'Run'
+            })}</span>{' '}
+          {tr(run.error.message)}
         </motion.div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
         <Card className="h-[420px] overflow-hidden sm:h-[340px] xl:col-span-3">
           <ReactFlowProvider>
             <Graph run={run} onPick={setPicked} />
           </ReactFlowProvider>
         </Card>
         <Card className="xl:col-span-2">
-          <CardHeader title="Timeline" subtitle="Step start and duration relative to the run" />
+          <CardHeader title={t('Timeline')} subtitle={t('Step start and duration relative to the run')} />
           <Timeline run={run} onPick={(s) => setPicked(s.nodeId)} picked={step?.nodeId ?? null} />
         </Card>
       </div>
@@ -326,10 +325,14 @@ export default function RunDetail() {
       <div className="mt-4 grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-2">
           <CardHeader
-            title={step ? step.nodeName : 'Step'}
+            title={step ? step.nodeName : t('Step')}
             subtitle={
               step
-                ? `${getNodeDefinition(step.nodeType)?.label ?? step.nodeType} · attempt ${step.attempt} · ${step.status}`
+                ? t('{label} · attempt {attempt} · {status}', {
+                label: tr(getNodeDefinition(step.nodeType)?.label ?? step.nodeType),
+                attempt: step.attempt,
+                status: tr(step.status)
+              })
                 : undefined
             }
             action={
@@ -337,9 +340,9 @@ export default function RunDetail() {
                 value={tab}
                 onChange={setTab}
                 items={[
-                  { value: 'output', label: 'Output' },
-                  { value: 'input', label: 'Input' },
-                  { value: 'error', label: 'Error' },
+                  { value: 'output', label: t('Output') },
+                  { value: 'input', label: t('Input') },
+                  { value: 'error', label: t('Error') },
                 ]}
               />
             }
@@ -359,13 +362,12 @@ export default function RunDetail() {
         </Card>
         <Card className="overflow-hidden xl:col-span-3">
           <CardHeader
-            title="Live log"
-            subtitle={connected ? 'Streaming over SSE' : 'Connecting…'}
+            title={t('Live log')}
+            subtitle={connected ? t('Streaming over SSE') : t('Connecting…')}
             action={
               live ? (
                 <span className="flex items-center gap-1.5 text-[11px] text-neon-cyan">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-neon-cyan" /> live
-                </span>
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-neon-cyan" /> {t('live')}</span>
               ) : null
             }
           />

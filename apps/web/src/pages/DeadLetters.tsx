@@ -24,6 +24,7 @@ import { can, useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { ago } from '@/lib/format';
 import type { DeadLetter } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
 
 export default function DeadLetters() {
   const { me } = useAuth();
@@ -50,9 +51,9 @@ export default function DeadLetters() {
         latest: v.latest ?? false,
       }),
     onSuccess: (r) => {
-      toast.success('Replay queued', {
-        description: 'Resuming from the failed step; completed steps are reused.',
-        action: { label: 'Open run', onClick: () => (window.location.href = `${import.meta.env.BASE_URL}runs/${r.runId}`) },
+      toast.success(t('Replay queued'), {
+        description: t('Resuming from the failed step; completed steps are reused.'),
+        action: { label: t('Open run'), onClick: () => (window.location.href = `${import.meta.env.BASE_URL}runs/${r.runId}`) },
       });
       refresh();
     },
@@ -66,8 +67,12 @@ export default function DeadLetters() {
     onSuccess: (_r, v) => {
       toast.success(
         v.kind === 'replay'
-          ? `${v.ids.length} runs replayed`
-          : `${v.ids.length} dead letter${v.ids.length > 1 ? 's' : ''} discarded`,
+          ? t('{length} runs replayed', {
+          length: v.ids.length
+        })
+          : t(v.ids.length > 1 ? '{length} dead letters discarded' : '{length} dead letter discarded', {
+          length: v.ids.length
+        }),
       );
       refresh();
     },
@@ -84,9 +89,11 @@ export default function DeadLetters() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Operate"
-        title="Dead-letter queue"
-        subtitle="Runs that exhausted their retries or hit a non-retryable error. Nothing is lost: fix the cause, then replay from the failed step."
+        eyebrow={t('Operate')}
+        title={t('Dead-letter queue')}
+        subtitle={t(
+          'Runs that exhausted their retries or hit a non-retryable error. Nothing is lost: fix the cause, then replay from the failed step.'
+        )}
         actions={
           <Tabs
             value={status}
@@ -95,15 +102,15 @@ export default function DeadLetters() {
               setPicked(new Set());
             }}
             items={[
-              { value: 'open', label: 'Open', count: q.data?.counts.open },
-              { value: 'replayed', label: 'Replayed', count: q.data?.counts.replayed },
-              { value: 'discarded', label: 'Discarded', count: q.data?.counts.discarded },
+              { value: 'open', label: t('Open'), count: q.data?.counts.open },
+              { value: 'replayed', label: t('Replayed'), count: q.data?.counts.replayed },
+              { value: 'discarded', label: t('Discarded'), count: q.data?.counts.discarded },
             ]}
           />
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           <AnimatePresence>
             {picked.size > 0 && (
@@ -113,25 +120,23 @@ export default function DeadLetters() {
                 exit={{ opacity: 0, y: -8 }}
                 className="glass glow-border sticky top-20 z-10 flex items-center gap-3 rounded-2xl px-4 py-3"
               >
-                <span className="text-sm text-white">{picked.size} selected</span>
+                <span className="text-sm text-white">{t('{size} selected', {
+                    size: picked.size
+                  })}</span>
                 <Button
                   size="sm"
                   variant="primary"
                   icon={<RotateCcw className="h-3.5 w-3.5" />}
                   loading={bulk.isPending}
                   onClick={() => bulk.mutate({ kind: 'replay', ids: [...picked] })}
-                  className="ml-auto"
-                >
-                  Replay all
-                </Button>
+                  className="ms-auto"
+                >{t('Replay all')}</Button>
                 <Button
                   size="sm"
                   variant="danger"
                   icon={<Trash2 className="h-3.5 w-3.5" />}
                   onClick={() => bulk.mutate({ kind: 'discard', ids: [...picked] })}
-                >
-                  Discard
-                </Button>
+                >{t('Discard')}</Button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -158,7 +163,7 @@ export default function DeadLetters() {
                           ? 'border-neon-sky bg-neon-sky text-ink-950'
                           : 'border-ink-500 hover:border-neon-sky',
                       )}
-                      aria-label="Select"
+                      aria-label={t('Select')}
                     >
                       {picked.has(d.id) && <Check className="h-3.5 w-3.5" />}
                     </button>
@@ -182,7 +187,7 @@ export default function DeadLetters() {
                         {d.workflowName}
                       </Link>
                       <span className="text-ink-500">›</span>
-                      <span className="text-sm text-ink-200">{d.nodeName ?? 'run'}</span>
+                      <span className="text-sm text-ink-200">{d.nodeName ?? t('run')}</span>
                       {d.error.code && (
                         <Badge className="font-mono text-rose-300 ring-rose-500/30">
                           {d.error.code}
@@ -190,25 +195,31 @@ export default function DeadLetters() {
                       )}
                       {status !== 'open' && <StatusBadge status={d.status} />}
                     </div>
-                    <p className="mt-1 text-sm text-rose-200/90">{d.error.message}</p>
+                    <p className="mt-1 text-sm text-rose-200/90">{tr(d.error.message)}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink-400">
                       <span>
-                        {d.attempts} attempt{d.attempts === 1 ? '' : 's'}
+                        {t(d.attempts === 1 ? '{attempts} attempt' : '{attempts} attempts', {
+                          attempts: d.attempts
+                        })}
                       </span>
-                      <span className="capitalize">{d.trigger}</span>
-                      <span>failed {ago(d.createdAt)}</span>
+                      <span className="capitalize">{tr(d.trigger)}</span>
+                      <span>{t('failed {ago}', {
+                          ago: ago(d.createdAt)
+                        })}</span>
                       <Link
                         to={`/runs/${d.runId}`}
                         className="flex items-center gap-1 text-neon-sky hover:underline"
-                      >
-                        run {d.runId.slice(0, 8)} <ExternalLink className="h-3 w-3" />
+                      >{t('run {runId}', {
+                          runId: d.runId.slice(0, 8)
+                        })} <ExternalLink className="h-3 w-3" />
                       </Link>
                       {d.replayRunId && (
                         <Link
                           to={`/runs/${d.replayRunId}`}
                           className="flex items-center gap-1 text-violet-300 hover:underline"
-                        >
-                          replay → {d.replayStatus ?? 'queued'}
+                        >{t('replay → {replayStatus}', {
+                            replayStatus: d.replayStatus ?? 'queued'
+                          })}
                         </Link>
                       )}
                     </div>
@@ -222,14 +233,11 @@ export default function DeadLetters() {
                           icon={<RotateCcw className="h-3.5 w-3.5" />}
                           loading={replay.isPending && replay.variables?.id === d.id}
                           onClick={() => replay.mutate({ id: d.id })}
-                        >
-                          Replay
-                        </Button>
+                        >{t('Replay')}</Button>
                         <button
                           className="text-[11px] text-ink-300 hover:text-white"
                           onClick={() => setOpen(expanded ? null : d.id)}
-                        >
-                          More options{' '}
+                        >{t('More options')} 
                           <ChevronDown
                             className={cn('inline h-3 w-3 transition', expanded && 'rotate-180')}
                           />
@@ -240,8 +248,7 @@ export default function DeadLetters() {
                       <button
                         className="text-[11px] text-ink-300 hover:text-white"
                         onClick={() => setOpen(expanded ? null : d.id)}
-                      >
-                        Payload{' '}
+                      >{t('Payload')} 
                         <ChevronDown
                           className={cn('inline h-3 w-3 transition', expanded && 'rotate-180')}
                         />
@@ -257,16 +264,12 @@ export default function DeadLetters() {
                       className="flex-1"
                       icon={<RotateCcw className="h-3.5 w-3.5" />}
                       onClick={() => replay.mutate({ id: d.id })}
-                    >
-                      Replay
-                    </Button>
+                    >{t('Replay')}</Button>
                     <Button
                       size="sm"
                       variant="secondary"
                       onClick={() => setOpen(expanded ? null : d.id)}
-                    >
-                      More
-                    </Button>
+                    >{t('More')}</Button>
                   </div>
                 )}
                 <AnimatePresence>
@@ -287,27 +290,21 @@ export default function DeadLetters() {
                               className="w-full"
                               icon={<SkipForward className="h-3.5 w-3.5" />}
                               onClick={() => replay.mutate({ id: d.id, latest: true })}
-                            >
-                              Replay on latest version
-                            </Button>
+                            >{t('Replay on latest version')}</Button>
                             <Button
                               size="sm"
                               variant="secondary"
                               className="w-full"
                               icon={<RotateCcw className="h-3.5 w-3.5" />}
                               onClick={() => replay.mutate({ id: d.id, fromStart: true })}
-                            >
-                              Replay from the start
-                            </Button>
+                            >{t('Replay from the start')}</Button>
                             <Button
                               size="sm"
                               variant="danger"
                               className="w-full"
                               icon={<Trash2 className="h-3.5 w-3.5" />}
                               onClick={() => bulk.mutate({ kind: 'discard', ids: [d.id] })}
-                            >
-                              Discard
-                            </Button>
+                            >{t('Discard')}</Button>
                           </div>
                         )}
                       </div>
@@ -321,9 +318,11 @@ export default function DeadLetters() {
             <Card>
               <EmptyState
                 icon="CheckCircle2"
-                title={status === 'open' ? 'Queue is clear' : `Nothing ${status}`}
+                title={status === 'open' ? t('Queue is clear') : t('Nothing {status}', {
+                  status
+                })}
                 body={
-                  status === 'open' ? 'Every failed run has been replayed or discarded.' : undefined
+                  status === 'open' ? t('Every failed run has been replayed or discarded.') : undefined
                 }
               />
             </Card>
@@ -332,9 +331,7 @@ export default function DeadLetters() {
 
         <div className="space-y-4">
           <Card glow className="p-5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-neon-sky">
-              How replay works
-            </div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-neon-sky">{t('How replay works')}</div>
             <ol className="mt-3 space-y-3 text-sm text-ink-200">
               {[
                 [
@@ -353,14 +350,14 @@ export default function DeadLetters() {
                   'Exactly once',
                   'Each dead letter can be replayed once (idempotency key replay:<id>).',
                 ],
-              ].map(([t, b], i) => (
-                <li key={t} className="flex gap-3">
+              ].map(([title, b], i) => (
+                <li key={title} className="flex gap-3">
                   <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-neon-cyan to-neon-violet text-[11px] font-bold text-white">
                     {i + 1}
                   </span>
                   <span>
-                    <span className="font-medium text-white">{t}.</span>{' '}
-                    <span className="text-ink-300">{b}</span>
+                    <span className="font-medium text-white">{tr(title)}.</span>{' '}
+                    <span className="text-ink-300">{tr(b)}</span>
                   </span>
                 </li>
               ))}

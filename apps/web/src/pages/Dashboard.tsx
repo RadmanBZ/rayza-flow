@@ -38,6 +38,7 @@ import { cn } from '@/lib/cn';
 import { ago, compact, duration, num, pct } from '@/lib/format';
 import { useLiveFeed, type RunNotice } from '@/lib/live';
 import type { Dashboard as D } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
 
 function CountUp({
   value,
@@ -79,7 +80,7 @@ function Delta({
     >
       <Arrow className="h-3 w-3" />
       {Math.abs(change).toFixed(1)}
-      {asPct ? 'pt' : '%'}
+      {asPct ? t('pt') : '%'}
     </span>
   );
 }
@@ -110,7 +111,7 @@ function Kpi({
     >
       <div
         className={cn(
-          'pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full opacity-40 blur-2xl',
+          'pointer-events-none absolute -end-8 -top-10 h-28 w-28 rounded-full opacity-40 blur-2xl',
           tone,
         )}
       />
@@ -145,7 +146,7 @@ const DONUT = ['#38bdf8', '#8b5cf6', '#22d3ee', '#f472b6'];
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return t(h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
 }
 
 export default function Dashboard() {
@@ -165,13 +166,13 @@ export default function Dashboard() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Operations overview"
+        eyebrow={t('Operations overview')}
         title={
           <>
-            {greeting()}, <span className="text-gradient">{me?.name.split(' ')[0]}</span>
+            {greeting()}{t(', ')}<span className="text-gradient">{me?.name.split(' ')[0]}</span>
           </>
         }
-        subtitle="Throughput, reliability and queue health across every workflow."
+        subtitle={t('Throughput, reliability and queue health across every workflow.')}
         actions={
           <Tabs
             value={days}
@@ -195,12 +196,11 @@ export default function Dashboard() {
             <Kpi
               i={0}
               icon={Activity}
-              label="Runs"
+              label={t('Runs')}
               tone="bg-neon-blue"
               foot={
                 <>
-                  <Delta now={d.kpis.runs} prev={d.kpis.runsPrev} /> vs previous
-                </>
+                  <Delta now={d.kpis.runs} prev={d.kpis.runsPrev} /> {t('vs previous')}</>
               }
             >
               <CountUp value={d.kpis.runs} />
@@ -208,13 +208,14 @@ export default function Dashboard() {
             <Kpi
               i={1}
               icon={CheckCircle2}
-              label="Success rate"
+              label={t('Success rate')}
               tone="bg-emerald-500"
               foot={
                 <>
                   <Delta now={d.kpis.successRate} prev={d.kpis.successRatePrev} asPct />{' '}
-                  {num(d.kpis.failed)} failed
-                </>
+                  {t('{num} failed', {
+                    num: num(d.kpis.failed)
+                  })}</>
               }
             >
               <CountUp value={d.kpis.successRate * 100} format={(n) => `${n.toFixed(1)}%`} />
@@ -222,7 +223,7 @@ export default function Dashboard() {
             <Kpi
               i={2}
               icon={Timer}
-              label="p95 duration"
+              label={t('p95 duration')}
               tone="bg-neon-cyan"
               foot={<>p50 {duration(d.kpis.p50Ms)}</>}
             >
@@ -231,21 +232,19 @@ export default function Dashboard() {
             <Kpi
               i={3}
               icon={RotateCw}
-              label="Retries absorbed"
+              label={t('Retries absorbed')}
               tone="bg-amber-500"
-              foot="failures healed by backoff"
+              foot={t('failures healed by backoff')}
             >
               <CountUp value={d.kpis.retries} />
             </Kpi>
             <Kpi
               i={4}
               icon={Inbox}
-              label="Dead letters"
+              label={t('Dead letters')}
               tone="bg-rose-500"
               foot={
-                <Link to="/dead-letters" className="text-neon-sky hover:underline">
-                  Review queue →
-                </Link>
+                <Link to="/dead-letters" className="text-neon-sky hover:underline">{t('Review queue →')}</Link>
               }
             >
               <span className={d.kpis.openDeadLetters ? 'text-rose-300' : ''}>
@@ -255,9 +254,11 @@ export default function Dashboard() {
             <Kpi
               i={5}
               icon={Workflow}
-              label="Active workflows"
+              label={t('Active workflows')}
               tone="bg-neon-violet"
-              foot={<>{d.kpis.totalWorkflows} total</>}
+              foot={<>{t('{totalWorkflows} total', {
+                  totalWorkflows: d.kpis.totalWorkflows
+                })}</>}
             >
               <CountUp value={d.kpis.activeWorkflows} />
             </Kpi>
@@ -274,22 +275,18 @@ export default function Dashboard() {
         >
           <CardHeader
             icon={<Activity className="h-4 w-4" />}
-            title="Throughput"
-            subtitle={`Runs per ${d?.bucket ?? 'day'}, by outcome`}
+            title={t('Throughput')}
+            subtitle={t('Runs per {bucket}, by outcome', {
+              bucket: tr(d?.bucket ?? 'day')
+            })}
             action={
               <div className="hidden items-center gap-4 text-[11px] text-ink-300 sm:flex">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-neon-sky" />
-                  Succeeded
-                </span>
+                  <span className="h-2 w-2 rounded-full bg-neon-sky" />{t('Succeeded')}</span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-rose-400" />
-                  Failed
-                </span>
+                  <span className="h-2 w-2 rounded-full bg-rose-400" />{t('Failed')}</span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-violet-400" />
-                  Replayed
-                </span>
+                  <span className="h-2 w-2 rounded-full bg-violet-400" />{t('Replayed')}</span>
               </div>
             }
           />
@@ -349,7 +346,7 @@ export default function Dashboard() {
                   <Area
                     type="monotone"
                     dataKey="succeeded"
-                    name="Succeeded"
+                    name={t('Succeeded')}
                     stroke="url(#gStroke)"
                     strokeWidth={2.5}
                     fill="url(#gOk)"
@@ -358,7 +355,7 @@ export default function Dashboard() {
                   <Area
                     type="monotone"
                     dataKey="failed"
-                    name="Failed"
+                    name={t('Failed')}
                     stroke="#fb7185"
                     strokeWidth={2}
                     fill="url(#gFail)"
@@ -367,7 +364,7 @@ export default function Dashboard() {
                   <Area
                     type="monotone"
                     dataKey="replayed"
-                    name="Replayed"
+                    name={t('Replayed')}
                     stroke="#a78bfa"
                     strokeWidth={1.5}
                     strokeDasharray="4 3"
@@ -387,12 +384,10 @@ export default function Dashboard() {
         >
           <CardHeader
             icon={<Gauge className="h-4 w-4" />}
-            title="Queue & workers"
-            subtitle="Postgres-backed, SKIP LOCKED"
+            title={t('Queue & workers')}
+            subtitle={t('Postgres-backed, SKIP LOCKED')}
             action={
-              <Link to="/workers" className="text-xs text-neon-sky hover:underline">
-                Details
-              </Link>
+              <Link to="/workers" className="text-xs text-neon-sky hover:underline">{t('Details')}</Link>
             }
           />
           <div className="px-5 pb-5">
@@ -409,7 +404,7 @@ export default function Dashboard() {
                     x.c,
                   )}
                 >
-                  <div className="text-[11px] text-ink-300">{x.l}</div>
+                  <div className="text-[11px] text-ink-300">{tr(x.l)}</div>
                   <div className="mt-1 text-xl font-semibold text-white">{x.v ?? '–'}</div>
                 </div>
               ))}
@@ -422,29 +417,29 @@ export default function Dashboard() {
                 >
                   <div className="relative grid h-8 w-8 place-items-center rounded-lg bg-emerald-400/10 ring-1 ring-emerald-400/30">
                     <Cpu className="h-4 w-4 text-emerald-300" />
-                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-ink-900 animate-pulse-ring" />
+                    <span className="absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-ink-900 animate-pulse-ring" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-mono text-xs text-ink-100">{w.id}</div>
                     <div className="text-[11px] text-ink-400">
-                      {w.concurrency} slots · {num(w.runsProcessed)} runs · beat{' '}
+                      {t('{concurrency} slots · {num} runs · beat', {
+                        concurrency: w.concurrency,
+                        num: num(w.runsProcessed)
+                      })} 
                       {ago(w.lastHeartbeatAt)}
                     </div>
                   </div>
                 </div>
               ))}
               {d && d.workers.length === 0 && (
-                <div className="rounded-xl border border-dashed border-amber-400/40 p-3 text-xs text-amber-200">
-                  No live workers. Start one with <span className="font-mono">pnpm dev</span>.
-                </div>
+                <div className="rounded-xl border border-dashed border-amber-400/40 p-3 text-xs text-amber-200">{t('No live workers. Start one with')} <span className="font-mono">pnpm dev</span>.
+                                  </div>
               )}
             </div>
             <div className="mt-4">
-              <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-ink-400">
-                Live activity
-              </div>
+              <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-ink-400">{t('Live activity')}</div>
               <div className="space-y-1.5">
-                {feed.length === 0 && <div className="text-xs text-ink-400">Waiting for runs…</div>}
+                {feed.length === 0 && <div className="text-xs text-ink-400">{t('Waiting for runs…')}</div>}
                 {feed.map((f) => (
                   <motion.div
                     key={f.runId + f.status}
@@ -466,7 +461,7 @@ export default function Dashboard() {
                               : 'text-neon-cyan',
                         )}
                       >
-                        {f.status}
+                        {tr(f.status)}
                       </span>
                     </Link>
                   </motion.div>
@@ -485,8 +480,8 @@ export default function Dashboard() {
         >
           <CardHeader
             icon={<Workflow className="h-4 w-4" />}
-            title="Busiest workflows"
-            subtitle="Runs and failure rate"
+            title={t('Busiest workflows')}
+            subtitle={t('Runs and failure rate')}
           />
           <div className="space-y-3 px-5 pb-5">
             {!d
@@ -533,8 +528,8 @@ export default function Dashboard() {
         >
           <CardHeader
             icon={<Timer className="h-4 w-4" />}
-            title="Node latency"
-            subtitle="Average step time and retries by node type"
+            title={t('Node latency')}
+            subtitle={t('Average step time and retries by node type')}
           />
           <div className="h-[250px] px-2 pb-4">
             {!d ? (
@@ -544,7 +539,7 @@ export default function Dashboard() {
                 <BarChart
                   data={d.byNode
                     .filter((n) => !n.type.startsWith('trigger.') && n.type !== 'flow.delay')
-                    .map((n) => ({ ...n, label: getNodeDefinition(n.type)?.label ?? n.type }))}
+                    .map((n) => ({ ...n, label: tr(getNodeDefinition(n.type)?.label ?? n.type) }))}
                   layout="vertical"
                   margin={{ left: 8, right: 16 }}
                 >
@@ -570,7 +565,7 @@ export default function Dashboard() {
                   />
                   <Bar
                     dataKey="avgMs"
-                    name="avgMs"
+                    name={t('avgMs')}
                     fill="url(#gBar)"
                     radius={[0, 8, 8, 0]}
                     barSize={12}
@@ -590,8 +585,8 @@ export default function Dashboard() {
         >
           <CardHeader
             icon={<Activity className="h-4 w-4" />}
-            title="Triggers"
-            subtitle="Where runs come from"
+            title={t('Triggers')}
+            subtitle={t('Where runs come from')}
           />
           <div className="flex items-center gap-4 px-5 pb-5">
             <div className="relative h-[170px] w-[170px] shrink-0">
@@ -621,21 +616,21 @@ export default function Dashboard() {
                   <div className="text-lg font-semibold text-white">
                     {d ? compact(d.kpis.runs) : '–'}
                   </div>
-                  <div className="text-[10px] uppercase tracking-wider text-ink-400">runs</div>
+                  <div className="text-[10px] uppercase tracking-wider text-ink-400">{t('runs')}</div>
                 </div>
               </div>
             </div>
             <div className="flex-1 space-y-2">
-              {d?.triggers.map((t, i) => (
-                <div key={t.trigger} className="flex items-center justify-between text-xs">
+              {d?.triggers.map((tx, i) => (
+                <div key={tx.trigger} className="flex items-center justify-between text-xs">
                   <span className="flex items-center gap-2 capitalize text-ink-200">
                     <span
                       className="h-2.5 w-2.5 rounded-sm"
                       style={{ background: DONUT[i % DONUT.length] }}
                     />
-                    {t.trigger}
+                    {tr(tx.trigger)}
                   </span>
-                  <span className="font-mono text-ink-300">{num(t.runs)}</span>
+                  <span className="font-mono text-ink-300">{num(tx.runs)}</span>
                 </div>
               ))}
             </div>
@@ -651,12 +646,10 @@ export default function Dashboard() {
       >
         <CardHeader
           icon={<AlertTriangle className="h-4 w-4" />}
-          title="Recent failures"
-          subtitle="Each one is parked in the dead-letter queue until replayed or discarded"
+          title={t('Recent failures')}
+          subtitle={t('Each one is parked in the dead-letter queue until replayed or discarded')}
           action={
-            <Link to="/dead-letters" className="text-xs text-neon-sky hover:underline">
-              Open queue
-            </Link>
+            <Link to="/dead-letters" className="text-xs text-neon-sky hover:underline">{t('Open queue')}</Link>
           }
         />
         <div className="divide-y divide-ink-700/50 px-2 pb-2">
@@ -673,7 +666,7 @@ export default function Dashboard() {
                 <div className="truncate text-sm text-white">{f.workflowName}</div>
                 <div className="truncate text-xs text-ink-400">
                   {f.error?.nodeName && <span className="text-ink-200">{f.error.nodeName}: </span>}
-                  {f.error?.message}
+                  {tr(f.error?.message)}
                 </div>
               </div>
               <span className="shrink-0 text-xs text-ink-400">{ago(f.createdAt)}</span>

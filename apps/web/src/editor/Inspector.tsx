@@ -24,6 +24,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { dateTime } from '@/lib/format';
 import type { Credential, WorkflowDetail } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
 
 function KeyValue({
   value,
@@ -46,18 +47,18 @@ function KeyValue({
             className="h-9 w-[38%] font-mono text-xs"
             value={k}
             onChange={(e) => set(i, e.target.value, v)}
-            placeholder="key"
+            placeholder={t('key')}
           />
           <Input
             className="h-9 flex-1 font-mono text-xs"
             value={v}
             onChange={(e) => set(i, k, e.target.value)}
-            placeholder="{{ $json.value }}"
+            placeholder={t('{{ $json.value }}')}
           />
           <button
             className="rounded-lg px-2 text-ink-400 hover:bg-ink-700 hover:text-rose-300"
             onClick={() => onChange(Object.fromEntries(rows.filter((_, j) => j !== i)))}
-            aria-label="Remove"
+            aria-label={t('Remove')}
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -67,8 +68,7 @@ function KeyValue({
         className="flex items-center gap-1 text-xs text-neon-sky hover:underline"
         onClick={() => onChange({ ...value, [`field${rows.length + 1}`]: '' })}
       >
-        <Plus className="h-3 w-3" /> Add field
-      </button>
+        <Plus className="h-3 w-3" /> {t('Add field')}</button>
     </div>
   );
 }
@@ -91,7 +91,7 @@ function FieldInput({
         <Select value={String(v)} onChange={(e) => onChange(e.target.value)}>
           {f.options?.map((o) => (
             <option key={o.value} value={o.value}>
-              {o.label}
+              {tr(o.label)}
             </option>
           ))}
         </Select>
@@ -102,7 +102,7 @@ function FieldInput({
           rows={5}
           value={String(v)}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={f.placeholder}
+          placeholder={tr(f.placeholder)}
         />
       );
     case 'json':
@@ -111,7 +111,7 @@ function FieldInput({
           rows={5}
           value={typeof v === 'string' ? v : JSON.stringify(v, null, 2)}
           onChange={(e) => onChange(e.target.value)}
-          placeholder='{"key": "{{ $json.value }}"}'
+          placeholder={t('{"key": "{{ $json.value }}"}')}
         />
       );
     case 'number':
@@ -121,8 +121,8 @@ function FieldInput({
     case 'boolean':
       return (
         <div className="flex items-center justify-between rounded-xl border border-ink-600/50 bg-ink-900/50 px-3 py-2">
-          <span className="text-xs text-ink-300">{f.help}</span>
-          <Toggle checked={Boolean(v)} onChange={onChange} label={f.label} />
+          <span className="text-xs text-ink-300">{tr(f.help)}</span>
+          <Toggle checked={Boolean(v)} onChange={onChange} label={tr(f.label)} />
         </div>
       );
     case 'keyvalue':
@@ -131,7 +131,7 @@ function FieldInput({
       const options = creds.filter((c) => f.credentialTypes?.includes(c.type as never));
       return (
         <Select value={String(v)} onChange={(e) => onChange(e.target.value)}>
-          <option value="">{f.required ? 'Choose a connection…' : 'None'}</option>
+          <option value="">{f.required ? t('Choose a connection…') : t('None')}</option>
           {options.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -146,7 +146,7 @@ function FieldInput({
           className={f.expression ? 'font-mono text-xs' : ''}
           value={String(v)}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={f.placeholder}
+          placeholder={tr(f.placeholder)}
         />
       );
   }
@@ -200,9 +200,9 @@ export function NodeInspector({
             className="h-9 font-semibold"
             value={node.name}
             onChange={(e) => onChange({ ...node, name: e.target.value })}
-            aria-label="Node name"
+            aria-label={t('Node name')}
           />
-          <p className="mt-1.5 text-[11px] leading-snug text-ink-400">{def.description}</p>
+          <p className="mt-1.5 text-[11px] leading-snug text-ink-400">{tr(def.description)}</p>
         </div>
       </div>
 
@@ -219,7 +219,7 @@ export function NodeInspector({
               )}
             >
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              {i.message}
+              {tr(i.message)}
             </div>
           ))}
         </div>
@@ -229,8 +229,8 @@ export function NodeInspector({
         {visible.map((f) => (
           <Field
             key={f.key}
-            label={`${f.label}${f.required ? ' *' : ''}`}
-            help={f.kind !== 'boolean' ? f.help : undefined}
+            label={`${tr(f.label)}${f.required ? ' *' : ''}`}
+            help={f.kind !== 'boolean' ? tr(f.help) : undefined}
           >
             <FieldInput
               f={f}
@@ -245,22 +245,17 @@ export function NodeInspector({
       {def.fields.some((f) => f.expression) && (
         <div className="rounded-xl border border-neon-blue/20 bg-neon-blue/5 p-3 text-[11px] leading-relaxed text-ink-300">
           <div className="mb-1 flex items-center gap-1.5 font-semibold text-neon-sky">
-            <Info className="h-3.5 w-3.5" /> Expressions
-          </div>
-          <code className="font-mono text-ink-100">{'{{ $json.field }}'}</code> previous step ·{' '}
-          <code className="font-mono text-ink-100">{'{{ $trigger.x }}'}</code> trigger payload ·{' '}
-          <code className="font-mono text-ink-100">{'{{ $node.Name.x }}'}</code> any step. Filters:
-          upper, lower, default, json, length, round.
-        </div>
+            <Info className="h-3.5 w-3.5" /> {t('Expressions')}</div>
+          <code className="font-mono text-ink-100">{'{{ $json.field }}'}</code> {t('previous step ·')} 
+          <code className="font-mono text-ink-100">{'{{ $trigger.x }}'}</code> {t('trigger payload ·')} 
+          <code className="font-mono text-ink-100">{'{{ $node.Name.x }}'}</code> {t('any step. Filters: upper, lower, default, json, length, round.')}</div>
       )}
 
       {def.category !== 'trigger' && (
         <div className="space-y-3 rounded-xl border border-ink-700/60 bg-ink-900/40 p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-300">
-            Reliability
-          </div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-300">{t('Reliability')}</div>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Max attempts">
+            <Field label={t('Max attempts')}>
               <Input
                 type="number"
                 min={1}
@@ -274,7 +269,7 @@ export function NodeInspector({
                 }
               />
             </Field>
-            <Field label="Backoff">
+            <Field label={t('Backoff')}>
               <Select
                 value={retry.backoff}
                 onChange={(e) =>
@@ -284,11 +279,11 @@ export function NodeInspector({
                   })
                 }
               >
-                <option value="exponential">Exponential</option>
-                <option value="fixed">Fixed</option>
+                <option value="exponential">{t('Exponential')}</option>
+                <option value="fixed">{t('Fixed')}</option>
               </Select>
             </Field>
-            <Field label="First delay (ms)">
+            <Field label={t('First delay (ms)')}>
               <Input
                 type="number"
                 value={retry.initialDelayMs}
@@ -300,7 +295,7 @@ export function NodeInspector({
                 }
               />
             </Field>
-            <Field label="Timeout (ms)">
+            <Field label={t('Timeout (ms)')}>
               <Input
                 type="number"
                 value={node.timeoutMs ?? 60000}
@@ -309,11 +304,11 @@ export function NodeInspector({
             </Field>
           </div>
           <div className="flex items-center justify-between pt-1">
-            <span className="text-xs text-ink-300">Disable (pass input through)</span>
+            <span className="text-xs text-ink-300">{t('Disable (pass input through)')}</span>
             <Toggle
               checked={!!node.disabled}
               onChange={(v) => onChange({ ...node, disabled: v })}
-              label="Disable node"
+              label={t('Disable node')}
             />
           </div>
         </div>
@@ -325,9 +320,7 @@ export function NodeInspector({
         className="w-full"
         icon={<Trash2 className="h-3.5 w-3.5" />}
         onClick={onDelete}
-      >
-        Delete node
-      </Button>
+      >{t('Delete node')}</Button>
     </div>
   );
 }
@@ -342,9 +335,9 @@ export function WorkflowInspector({
   triggerType?: string;
 }) {
   const [secret, setSecret] = useState<string | null>(null);
-  const copy = (t: string) => {
-    void navigator.clipboard.writeText(t);
-    toast.success('Copied');
+  const copy = (tx: string) => {
+    void navigator.clipboard.writeText(tx);
+    toast.success(t('Copied'));
   };
   const reveal = async () =>
     setSecret((await api.get<{ secret: string }>(`/workflows/${wf.id}/webhook`)).secret);
@@ -352,14 +345,12 @@ export function WorkflowInspector({
   return (
     <div className="space-y-5 p-4">
       <div>
-        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
-          Workflow
-        </div>
-        <p className="text-sm text-ink-200">{wf.description || 'No description.'}</p>
+        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-400">{t('Workflow')}</div>
+        <p className="text-sm text-ink-200">{wf.description || t('No description.')}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {wf.tags.map((t) => (
-            <Badge key={t} tone="blue">
-              #{t}
+          {wf.tags.map((tx) => (
+            <Badge key={tx} tone="blue">
+              #{tx}
             </Badge>
           ))}
         </div>
@@ -368,8 +359,7 @@ export function WorkflowInspector({
       {triggerType === 'trigger.webhook' && (
         <div className="space-y-3 rounded-xl border border-neon-sky/25 bg-gradient-to-b from-neon-sky/10 to-transparent p-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-neon-sky">
-            <Webhook className="h-4 w-4" /> Webhook endpoint
-          </div>
+            <Webhook className="h-4 w-4" /> {t('Webhook endpoint')}</div>
           <div className="flex items-center gap-1.5">
             <code className="flex-1 truncate rounded-lg bg-ink-950/70 px-2 py-1.5 font-mono text-[11px] text-ink-100">
               {wf.webhookUrl}
@@ -378,7 +368,7 @@ export function WorkflowInspector({
               size="icon"
               variant="ghost"
               onClick={() => copy(wf.webhookUrl)}
-              aria-label="Copy URL"
+              aria-label={t('Copy URL')}
             >
               <Copy className="h-3.5 w-3.5" />
             </Button>
@@ -392,19 +382,14 @@ export function WorkflowInspector({
               className="text-[11px] text-neon-sky hover:underline"
               onClick={() => (secret ? copy(secret) : void reveal())}
             >
-              {secret ? 'Copy' : 'Reveal'}
+              {secret ? t('Copy') : t('Reveal')}
             </button>
           </div>
           <pre className="overflow-x-auto rounded-lg bg-ink-950/80 p-2 font-mono text-[10.5px] leading-relaxed text-ink-300">
             {curl}
           </pre>
-          <p className="text-[11px] text-ink-400">
-            Sign with{' '}
-            <span className="font-mono text-ink-200">
-              X-Rayza-Signature: t=…,v1=HMAC-SHA256(secret, "t.body")
-            </span>
-            . Repeated Idempotency-Key values return the original run.
-          </p>
+          <p className="text-[11px] text-ink-400">{t('Sign with')} 
+            <span className="font-mono text-ink-200">{'X-Rayza-Signature: t=…,v1=HMAC-SHA256(secret, "t.body")'}</span>{t('. Repeated Idempotency-Key values return the original run.')}</p>
         </div>
       )}
 
@@ -417,7 +402,7 @@ export function WorkflowInspector({
           </div>
           {wf.schedule.upcoming.map((u) => (
             <div key={u} className="flex items-center justify-between text-[11px]">
-              <span className="text-ink-400">Next</span>
+              <span className="text-ink-400">{t('Next')}</span>
               <span className="font-mono text-ink-200">{dateTime(u)}</span>
             </div>
           ))}
@@ -425,13 +410,9 @@ export function WorkflowInspector({
       )}
 
       <div>
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
-          Validation
-        </div>
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-400">{t('Validation')}</div>
         {issues.length === 0 ? (
-          <div className="rounded-lg bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200 ring-1 ring-emerald-400/30">
-            Ready to publish. No problems found.
-          </div>
+          <div className="rounded-lg bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200 ring-1 ring-emerald-400/30">{t('Ready to publish. No problems found.')}</div>
         ) : (
           <div className="space-y-1.5">
             {issues.map((i, k) => (
@@ -445,7 +426,7 @@ export function WorkflowInspector({
                 )}
               >
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {i.message}
+                {tr(i.message)}
               </div>
             ))}
           </div>

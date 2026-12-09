@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { t } from '@/lib/i18n';
 
 export function Logo({ className }: { className?: string }) {
   const id = useId().replace(/:/g, '');
@@ -45,10 +46,8 @@ export function Wordmark() {
     <div className="flex items-center gap-2.5">
       <Logo className="h-9 w-9 drop-shadow-[0_0_14px_rgb(59_130_246/0.55)]" />
       <div className="leading-none">
-        <div className="text-[15px] font-bold tracking-[0.14em] text-white">RAYZA</div>
-        <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.32em] text-gradient">
-          Flow
-        </div>
+        <div className="text-[15px] font-bold tracking-[0.14em] text-white">{t('RAYZA')}</div>
+        <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.32em] text-gradient">{t('Flow')}</div>
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import {
 import { api } from '@/lib/api';
 import { ago, duration, shortId } from '@/lib/format';
 import type { RunListItem, WorkflowSummary } from '@/lib/types';
+import { t, tr } from '@/lib/i18n';
 
 const TRIGGER_ICON = {
   webhook: Webhook,
@@ -30,7 +31,7 @@ export function TriggerChip({ trigger }: { trigger: RunListItem['trigger'] }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs capitalize text-ink-300">
       <I className="h-3.5 w-3.5 text-ink-400" />
-      {trigger}
+      {tr(trigger)}
     </span>
   );
 }
@@ -38,10 +39,14 @@ export function TriggerChip({ trigger }: { trigger: RunListItem['trigger'] }) {
 function StepBar({ r }: { r: RunListItem }) {
   return (
     <div className="flex items-center gap-2 text-[11px] text-ink-400">
-      <span>{r.steps} steps</span>
+      <span>{t('{steps} steps', {
+          steps: r.steps
+        })}</span>
       {r.attempts > 0 && (
         <Badge className="!py-0 text-amber-300 ring-amber-400/30">
-          {r.attempts} retr{r.attempts === 1 ? 'y' : 'ies'}
+          {t(r.attempts === 1 ? '{attempts} retry' : '{attempts} retries', {
+            attempts: r.attempts
+          })}
         </Badge>
       )}
     </div>
@@ -83,9 +88,11 @@ export default function Runs() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Operate"
-        title="Runs"
-        subtitle="Every execution with its trigger, version, retries and timing. Updates live as workers report in."
+        eyebrow={t('Operate')}
+        title={t('Runs')}
+        subtitle={t(
+          'Every execution with its trigger, version, retries and timing. Updates live as workers report in.'
+        )}
       />
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <Tabs
@@ -93,20 +100,20 @@ export default function Runs() {
           onChange={(v) => set('status', v === 'all' ? '' : v)}
           className="overflow-x-auto"
           items={[
-            { value: 'all', label: 'All' },
-            { value: 'running', label: 'Running' },
-            { value: 'waiting', label: 'Waiting' },
-            { value: 'succeeded', label: 'Succeeded' },
-            { value: 'failed', label: 'Failed' },
+            { value: 'all', label: t('All') },
+            { value: 'running', label: t('Running') },
+            { value: 'waiting', label: t('Waiting') },
+            { value: 'succeeded', label: t('Succeeded') },
+            { value: 'failed', label: t('Failed') },
           ]}
         />
-        <div className="grid grid-cols-2 gap-2 lg:ml-auto lg:w-[460px]">
+        <div className="grid grid-cols-2 gap-2 lg:ms-auto lg:w-[460px]">
           <Select
             value={workflowId}
             onChange={(e) => set('workflowId', e.target.value)}
-            aria-label="Workflow"
+            aria-label={t('Workflow')}
           >
-            <option value="">All workflows</option>
+            <option value="">{t('All workflows')}</option>
             {wfs.data?.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}
@@ -116,25 +123,25 @@ export default function Runs() {
           <Select
             value={trigger}
             onChange={(e) => set('trigger', e.target.value)}
-            aria-label="Trigger"
+            aria-label={t('Trigger')}
           >
-            <option value="">Any trigger</option>
-            <option value="webhook">Webhook</option>
-            <option value="cron">Schedule</option>
-            <option value="manual">Manual</option>
-            <option value="replay">Replay</option>
+            <option value="">{t('Any trigger')}</option>
+            <option value="webhook">{t('Webhook')}</option>
+            <option value="cron">{t('Schedule')}</option>
+            <option value="manual">{t('Manual')}</option>
+            <option value="replay">{t('Replay')}</option>
           </Select>
         </div>
       </div>
 
       <Card className="overflow-hidden">
         <div className="hidden grid-cols-[1.1fr_2fr_1fr_1fr_1fr_0.8fr] gap-4 border-b border-ink-700/60 px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-400 md:grid">
-          <span>Status</span>
-          <span>Workflow</span>
-          <span>Trigger</span>
-          <span>Started</span>
-          <span>Duration</span>
-          <span className="text-right">Run</span>
+          <span>{t('Status')}</span>
+          <span>{t('Workflow')}</span>
+          <span>{t('Trigger')}</span>
+          <span>{t('Started')}</span>
+          <span>{t('Duration')}</span>
+          <span className="text-end">{t('Run')}</span>
         </div>
         {runs.isLoading && (
           <div className="space-y-2 p-4">
@@ -167,7 +174,7 @@ export default function Runs() {
                     {r.error ? (
                       <span className="truncate text-xs text-rose-300/90">
                         {r.error.nodeName ? `${r.error.nodeName}: ` : ''}
-                        {r.error.message}
+                        {tr(r.error.message)}
                       </span>
                     ) : (
                       <StepBar r={r} />
@@ -177,14 +184,14 @@ export default function Runs() {
                 <div className="mt-2 flex items-center gap-3 md:mt-0 md:block">
                   <TriggerChip trigger={r.trigger} />
                   <div className="text-[11px] text-ink-500">
-                    {r.isTest ? 'draft test' : `v${r.version}`}
+                    {r.isTest ? t('draft test') : `v${r.version}`}
                   </div>
                 </div>
                 <div className="hidden text-xs text-ink-300 md:block">{ago(r.createdAt)}</div>
                 <div className="hidden font-mono text-xs text-ink-200 md:block">
                   {duration(r.durationMs)}
                 </div>
-                <div className="hidden text-right font-mono text-xs text-ink-400 md:block">
+                <div className="hidden text-end font-mono text-xs text-ink-400 md:block">
                   {shortId(r.id)}
                 </div>
               </Link>
@@ -194,8 +201,8 @@ export default function Runs() {
         {runs.data && items.length === 0 && (
           <EmptyState
             icon="Inbox"
-            title="No runs yet"
-            body="Trigger a workflow, or relax the filters."
+            title={t('No runs yet')}
+            body={t('Trigger a workflow, or relax the filters.')}
           />
         )}
         {runs.hasNextPage && (
@@ -205,9 +212,7 @@ export default function Runs() {
               size="sm"
               loading={runs.isFetchingNextPage}
               onClick={() => runs.fetchNextPage()}
-            >
-              Load more
-            </Button>
+            >{t('Load more')}</Button>
           </div>
         )}
       </Card>

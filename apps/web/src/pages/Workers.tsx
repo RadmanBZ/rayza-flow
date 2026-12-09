@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { ago, num } from '@/lib/format';
 import type { Dashboard } from '@/lib/types';
+import { ltr, t, tr } from '@/lib/i18n';
 
 interface W {
   id: string;
@@ -39,14 +40,16 @@ export default function Workers() {
   return (
     <Page>
       <PageHeader
-        eyebrow="Operate"
-        title="Workers"
-        subtitle="Stateless processes that claim runs with FOR UPDATE SKIP LOCKED and hold a lease while they work. Scale them horizontally; a crashed worker's runs are picked up when its lease expires."
+        eyebrow={t('Operate')}
+        title={t('Workers')}
+        subtitle={t(
+          'Stateless processes that claim runs with FOR UPDATE SKIP LOCKED and hold a lease while they work. Scale them horizontally; a crashed worker\'s runs are picked up when its lease expires.'
+        )}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           { l: 'Live workers', v: live.length },
-          { l: 'Slots in use', v: `${busy} / ${slots}` },
+          { l: 'Slots in use', v: ltr(`${busy} / ${slots}`) },
           { l: 'Ready in queue', v: d.data?.queue.ready ?? '–' },
           { l: 'Scheduled (backoff, delay, cron)', v: d.data?.queue.scheduled ?? '–' },
         ].map((k, i) => (
@@ -58,7 +61,7 @@ export default function Workers() {
             transition={stagger(i)}
             className="p-5"
           >
-            <div className="text-xs text-ink-300">{k.l}</div>
+            <div className="text-xs text-ink-300">{tr(k.l)}</div>
             <div className="mt-2 text-3xl font-semibold text-white">{k.v}</div>
           </Card>
         ))}
@@ -66,8 +69,8 @@ export default function Workers() {
       <Card className="mt-4">
         <CardHeader
           icon={<Server className="h-4 w-4" />}
-          title="Processes"
-          subtitle="Heartbeat every 5 s; leases renewed every 10 s"
+          title={t('Processes')}
+          subtitle={t('Heartbeat every 5 s; leases renewed every 10 s')}
         />
         <div className="space-y-2 px-4 pb-4">
           {q.isLoading && <Skeleton className="h-16" />}
@@ -87,16 +90,23 @@ export default function Workers() {
               <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-ink-800 ring-1 ring-ink-600/60">
                 <Cpu className={cn('h-5 w-5', w.alive ? 'text-emerald-300' : 'text-ink-400')} />
                 {w.alive && (
-                  <span className="absolute -right-1 -top-1 h-3 w-3 animate-pulse-ring rounded-full bg-emerald-400 ring-2 ring-ink-900" />
+                  <span className="absolute -end-1 -top-1 h-3 w-3 animate-pulse-ring rounded-full bg-emerald-400 ring-2 ring-ink-900" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-mono text-sm text-white">{w.id}</div>
-                <div className="text-xs text-ink-400">
-                  pid {w.pid} · v{w.version} · started {ago(w.started_at)} ·{' '}
+                <div className="text-xs text-ink-400">{t('pid {pid} · v{version} · started {ago} ·', {
+                    pid: w.pid,
+                    version: w.version,
+                    ago: ago(w.started_at)
+                  })} 
                   {w.alive
-                    ? `heartbeat ${ago(w.last_heartbeat_at)}`
-                    : `stopped ${ago(w.stopped_at ?? w.last_heartbeat_at)}`}
+                    ? t('heartbeat {ago}', {
+                    ago: ago(w.last_heartbeat_at)
+                  })
+                    : t('stopped {ago}', {
+                    ago: ago(w.stopped_at ?? w.last_heartbeat_at)
+                  })}
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -112,9 +122,9 @@ export default function Workers() {
                   />
                 ))}
               </div>
-              <div className="w-24 text-right">
+              <div className="w-24 text-end">
                 <div className="text-sm font-semibold text-white">{num(w.runs_processed)}</div>
-                <div className="text-[11px] text-ink-400">runs</div>
+                <div className="text-[11px] text-ink-400">{t('runs')}</div>
               </div>
             </motion.div>
           ))}

@@ -49,6 +49,8 @@ import { FlowNode, type FlowNodeT } from './FlowNode';
 import { NodeInspector, WorkflowInspector } from './Inspector';
 import { Palette } from './Palette';
 import { RunPanel } from './RunPanel';
+import { t } from '@/lib/i18n';
+import { LangSwitch } from '@/components/LangSwitch';
 
 const nodeTypes = { flow: FlowNode };
 
@@ -222,7 +224,7 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
     }
     if (!editable) return;
     setSaveState('dirty');
-    const t = setTimeout(async () => {
+    const tx = setTimeout(async () => {
       setSaveState('saving');
       try {
         await api.put(`/workflows/${wf.id}`, {
@@ -233,16 +235,16 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
         void qc.invalidateQueries({ queryKey: ['workflows'] });
       } catch (e) {
         setSaveState('dirty');
-        toast.error(e instanceof ApiError ? e.message : 'Save failed');
+        toast.error(e instanceof ApiError ? e.message : t('Save failed'));
       }
     }, 700);
-    return () => clearTimeout(t);
+    return () => clearTimeout(tx);
   }, [graphKey, name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addNode = useCallback(
     (type: string, position?: { x: number; y: number }) => {
       if (isTrigger(type) && Object.values(model).some((n) => isTrigger(n.type))) {
-        toast.error('A workflow has exactly one trigger');
+        toast.error(t('A workflow has exactly one trigger'));
         return;
       }
       const def = getNodeDefinition(type)!;
@@ -338,12 +340,14 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
       return api.post<{ version: number }>(`/workflows/${wf.id}/publish`, { note: '' });
     },
     onSuccess: (r) => {
-      toast.success(`Published version ${r.version}`, {
-        description: 'New runs use this version. Running ones finish on theirs.',
+      toast.success(t('Published version {version}', {
+        version: r.version
+      }), {
+        description: t('New runs use this version. Running ones finish on theirs.'),
       });
       void qc.invalidateQueries({ queryKey: ['workflow', wf.id] });
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Publish failed'),
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : t('Publish failed')),
   });
 
   const testRun = useMutation({
@@ -362,12 +366,12 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
           name: 'Layla',
           email: 'layla@muscatlogistics.om',
           company: 'Muscat Logistics',
-          message: 'Enterprise rollout next month, budget: 12000',
+          message: t('Enterprise rollout next month, budget: 12000'),
           budget: 12000,
           number: 'SO-2026-1042',
           status: 'Confirmed',
           total: 1840,
-          body: 'Our dashboard is down since morning, urgent',
+          body: t('Our dashboard is down since morning, urgent'),
           invoice: 'INV-2026-0418',
           amount: 940,
           currency: 'OMR',
@@ -380,13 +384,13 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
       setRunId(r.runId);
       setShowRun(true);
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Run failed to start'),
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : t('Run failed to start')),
   });
 
   const status = useMutation({
     mutationFn: (s: 'active' | 'paused') => api.post(`/workflows/${wf.id}/status`, { status: s }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['workflow', wf.id] }),
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : 'Failed'),
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : t('Failed')),
   });
 
   const sel = selected ? model[selected] : null;
@@ -396,8 +400,8 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
     <div className="flex h-[100dvh] flex-col lg:h-screen">
       {/* Toolbar */}
       <div className="relative z-10 flex flex-wrap items-center gap-2 border-b border-ink-700/50 bg-ink-950/80 px-3 py-2.5 backdrop-blur-xl sm:px-4">
-        <Button size="icon" variant="ghost" onClick={() => nav('/workflows')} aria-label="Back">
-          <ArrowLeft className="h-4 w-4" />
+        <Button size="icon" variant="ghost" onClick={() => nav('/workflows')} aria-label={t('Back')}>
+          <ArrowLeft className='h-4 w-4 rtl:-scale-x-100' />
         </Button>
         <div className="min-w-0 flex-1">
           <input
@@ -405,12 +409,14 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
             onChange={(e) => setName(e.target.value)}
             disabled={!editable}
             className="w-full max-w-md truncate rounded-lg bg-transparent px-1 text-[15px] font-semibold text-white outline-none hover:bg-ink-800/60 focus:bg-ink-800/80"
-            aria-label="Workflow name"
+            aria-label={t('Workflow name')}
           />
           <div className="flex items-center gap-2 px-1 text-[11px] text-ink-400">
             <StatusBadge status={wf.status} />
             <span className="whitespace-nowrap">
-              {wf.publishedVersion ? `v${wf.publishedVersion} live` : 'never published'}
+              {wf.publishedVersion ? t('v{publishedVersion} live', {
+                publishedVersion: wf.publishedVersion
+              }) : t('never published')}
             </span>
             <span className="hidden items-center gap-1 sm:flex">
               {saveState === 'saving' ? (
@@ -421,10 +427,10 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
               )}
               {saveState === 'saving'
-                ? 'Saving'
+                ? t('Saving')
                 : saveState === 'saved'
-                  ? 'Draft saved'
-                  : 'Unsaved'}
+                  ? t('Draft saved')
+                  : t('Unsaved')}
             </span>
           </div>
         </div>
@@ -433,7 +439,7 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
             size="icon"
             variant="secondary"
             onClick={() => setPanel(panel === 'palette' ? null : 'palette')}
-            aria-label="Nodes"
+            aria-label={t('Nodes')}
           >
             <PanelLeft className="h-4 w-4" />
           </Button>
@@ -441,25 +447,26 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
             size="icon"
             variant="secondary"
             onClick={() => setPanel(panel === 'inspector' ? null : 'inspector')}
-            aria-label="Inspector"
+            aria-label={t('Inspector')}
           >
             <SlidersHorizontal className="h-4 w-4" />
           </Button>
         </div>
+        <div className="hidden md:block">
+          <LangSwitch tone="dark" />
+        </div>
         {wf.publishedVersion && (
           <div className="hidden items-center gap-2 rounded-xl border border-ink-600/50 bg-ink-900/60 px-3 py-1.5 md:flex">
-            <span className="text-xs text-ink-300">Active</span>
+            <span className="text-xs text-ink-300">{t('Active')}</span>
             <Toggle
               checked={wf.status === 'active'}
               onChange={(v) => status.mutate(v ? 'active' : 'paused')}
-              label="Active"
+              label={t('Active')}
             />
           </div>
         )}
         <Link to={`/runs?workflowId=${wf.id}`} className="hidden md:block">
-          <Button size="sm" variant="ghost" icon={<History className="h-4 w-4" />}>
-            Runs
-          </Button>
+          <Button size="sm" variant="ghost" icon={<History className="h-4 w-4" />}>{t('Runs')}</Button>
         </Link>
         <Button
           size="sm"
@@ -468,9 +475,9 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
           loading={testRun.isPending}
           onClick={() => testRun.mutate()}
           disabled={!editable || errors.length > 0}
-          aria-label="Test run"
+          aria-label={t('Test run')}
         >
-          <span className="hidden sm:inline">Test run</span>
+          <span className="hidden sm:inline">{t('Test run')}</span>
         </Button>
         <Button
           size="sm"
@@ -485,16 +492,16 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
           loading={publish.isPending}
           onClick={() => publish.mutate()}
           disabled={!editable || errors.length > 0}
-          aria-label="Publish"
+          aria-label={t('Publish')}
         >
-          <span className="hidden sm:inline">Publish</span>
+          <span className="hidden sm:inline">{t('Publish')}</span>
         </Button>
       </div>
 
       <div className="relative flex min-h-0 flex-1">
         {/* Palette (desktop) */}
-        <aside className="hidden w-60 shrink-0 border-r border-ink-700/50 bg-ink-950/60 backdrop-blur lg:block">
-          <Palette onAdd={(t) => addNode(t)} hasTrigger={!!trigger} />
+        <aside className="hidden w-60 shrink-0 border-e border-ink-700/50 bg-ink-950/60 backdrop-blur lg:block">
+          <Palette onAdd={(tx) => addNode(tx)} hasTrigger={!!trigger} />
         </aside>
 
         {/* Canvas */}
@@ -562,8 +569,7 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
               onClick={() => setShowRun(true)}
               className="glass absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-xs text-ink-100"
             >
-              <Terminal className="h-3.5 w-3.5 text-neon-sky" /> Show run log
-            </motion.button>
+              <Terminal className="h-3.5 w-3.5 text-neon-sky" /> {t('Show run log')}</motion.button>
           )}
 
           <AnimatePresence>
@@ -590,16 +596,17 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
         </div>
 
         {/* Inspector (desktop) */}
-        <aside className="hidden w-[340px] shrink-0 overflow-y-auto border-l border-ink-700/50 bg-ink-950/60 backdrop-blur lg:block">
+        <aside className="hidden w-[340px] shrink-0 overflow-y-auto border-s border-ink-700/50 bg-ink-950/60 backdrop-blur lg:block">
           <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-ink-700/50 bg-ink-950/80 px-4 py-3 backdrop-blur">
             <PanelRight className="h-4 w-4 text-neon-sky" />
             <span className="text-xs font-semibold uppercase tracking-wider text-ink-200">
-              {sel ? 'Node settings' : 'Workflow'}
+              {sel ? t('Node settings') : t('Workflow')}
             </span>
             {errors.length > 0 && (
-              <span className="ml-auto rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
-                {errors.length} to fix
-              </span>
+              <span className="ms-auto rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
+                {t('{length} to fix', {
+                  length: errors.length
+                })}</span>
             )}
           </div>
           {sel ? (
@@ -635,17 +642,17 @@ function Editor({ wf }: { wf: WorkflowDetail }) {
                 <div className="sticky top-0 z-10 flex items-center justify-between bg-ink-850/95 px-4 pb-2 pt-3 backdrop-blur">
                   <div className="mx-auto h-1 w-10 rounded-full bg-ink-500" />
                   <button
-                    className="absolute right-3 top-2 rounded-lg p-1.5 text-ink-300"
+                    className="absolute end-3 top-2 rounded-lg p-1.5 text-ink-300"
                     onClick={() => setPanel(null)}
-                    aria-label="Close"
+                    aria-label={t('Close')}
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
                 {panel === 'palette' ? (
                   <Palette
-                    onAdd={(t) => {
-                      addNode(t);
+                    onAdd={(tx) => {
+                      addNode(tx);
                     }}
                     hasTrigger={!!trigger}
                   />

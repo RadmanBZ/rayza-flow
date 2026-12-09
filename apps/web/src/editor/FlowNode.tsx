@@ -5,6 +5,7 @@ import { memo } from 'react';
 import { Icon } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { duration } from '@/lib/format';
+import { t, tr } from '@/lib/i18n';
 
 export type FlowNodeData = {
   type: string;
@@ -73,13 +74,11 @@ function FlowNodeImpl({ data, selected }: NodeProps<FlowNodeT>) {
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-semibold text-white">{data.name}</div>
           <div className="truncate text-[11px] text-ink-400">
-            {data.subtitle ?? def?.label ?? data.type}
+            {data.subtitle ?? tr(def?.label) ?? data.type}
           </div>
         </div>
         {trigger && (
-          <span className="rounded-md bg-neon-sky/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-neon-sky ring-1 ring-neon-sky/30">
-            Start
-          </span>
+          <span className="rounded-md bg-neon-sky/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-neon-sky ring-1 ring-neon-sky/30">{t('Start')}</span>
         )}
         {data.issue && (
           <span
@@ -106,8 +105,10 @@ function FlowNodeImpl({ data, selected }: NodeProps<FlowNodeT>) {
                     : 'text-amber-300',
             )}
           >
-            {run.status}
-            {run.attempt > 1 && ` · try ${run.attempt}`}
+            {tr(run.status)}
+            {run.attempt > 1 && t(' · try {attempt}', {
+              attempt: run.attempt
+            })}
           </span>
           <span className="font-mono text-ink-300">
             {run.branch ? `→ ${run.branch}` : duration(run.durationMs)}
@@ -139,7 +140,7 @@ function FlowNodeImpl({ data, selected }: NodeProps<FlowNodeT>) {
             />
             <span
               className={cn(
-                'pointer-events-none absolute left-2 top-2 text-[10px] font-semibold',
+                'pointer-events-none absolute start-2 top-2 text-[10px] font-semibold',
                 o === 'true' ? 'text-emerald-300' : 'text-rose-300',
               )}
             >
@@ -151,7 +152,7 @@ function FlowNodeImpl({ data, selected }: NodeProps<FlowNodeT>) {
         outputs.map((o, i) => (
           <div
             key={o}
-            className="absolute -right-[7px]"
+            className="absolute -end-[7px]"
             style={{ top: `${((i + 1) / (outputs.length + 1)) * 100}%` }}
           >
             <Handle
@@ -165,7 +166,7 @@ function FlowNodeImpl({ data, selected }: NodeProps<FlowNodeT>) {
             />
             <span
               className={cn(
-                'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[10px] font-semibold',
+                'pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-[10px] font-semibold',
                 o === 'true' ? 'text-emerald-300' : 'text-rose-300',
               )}
             >
