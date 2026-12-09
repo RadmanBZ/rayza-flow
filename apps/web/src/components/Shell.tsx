@@ -1,3 +1,4 @@
+import { DemoBanner } from './DemoBanner';
 import { useQuery } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import {
@@ -262,11 +263,12 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     await api.post('/auth/logout');
-    window.location.href = '/login';
+    window.location.href = `${import.meta.env.BASE_URL}login`;
   };
 
   return (
     <div className={cn('min-h-screen', !fullBleed && 'lg:pl-64')}>
+      <DemoBanner />
       {/* Desktop sidebar */}
       <aside
         className={cn(

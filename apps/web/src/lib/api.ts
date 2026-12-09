@@ -1,3 +1,5 @@
+import { DemoError, IS_DEMO, demoRequest } from './demo';
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -10,6 +12,14 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (IS_DEMO) {
+    try {
+      return (await demoRequest(method, path)) as T;
+    } catch (e) {
+      if (e instanceof DemoError) throw new ApiError(e.status, e.message, 'demo');
+      throw e;
+    }
+  }
   const res = await fetch(`/api${path}`, {
     method,
     credentials: 'same-origin',

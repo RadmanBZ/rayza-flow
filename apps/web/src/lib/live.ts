@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { openEventSource } from './demo';
 import { useEffect, useRef, useState } from 'react';
 
 export interface RunNotice {
@@ -20,7 +21,7 @@ export function useLiveFeed(onNotice?: (n: RunNotice) => void) {
   }, [onNotice]);
 
   useEffect(() => {
-    const es = new EventSource('/api/stream');
+    const es = openEventSource('/api/stream');
     let timer: ReturnType<typeof setTimeout> | null = null;
     es.onopen = () => setConnected(true);
     es.onerror = () => setConnected(false);

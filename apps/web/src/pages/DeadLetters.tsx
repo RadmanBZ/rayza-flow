@@ -52,7 +52,7 @@ export default function DeadLetters() {
     onSuccess: (r) => {
       toast.success('Replay queued', {
         description: 'Resuming from the failed step; completed steps are reused.',
-        action: { label: 'Open run', onClick: () => (window.location.href = `/runs/${r.runId}`) },
+        action: { label: 'Open run', onClick: () => (window.location.href = `${import.meta.env.BASE_URL}runs/${r.runId}`) },
       });
       refresh();
     },

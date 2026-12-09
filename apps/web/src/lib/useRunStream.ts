@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { openEventSource } from './demo';
 import { useEffect, useState } from 'react';
 import type { RunEvent } from './types';
 
@@ -13,7 +14,7 @@ export function useRunStream(runId: string | null | undefined) {
     setEvents([]);
     setStatus(null);
     if (!runId) return;
-    const es = new EventSource(`/api/runs/${runId}/stream`);
+    const es = openEventSource(`/api/runs/${runId}/stream`);
     let t: ReturnType<typeof setTimeout> | null = null;
     const refresh = () => {
       if (t) return;

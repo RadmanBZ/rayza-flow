@@ -6,6 +6,8 @@ import { defineConfig } from 'vite';
 const api = process.env.API_URL ?? 'http://localhost:4000';
 
 export default defineConfig({
+  // Live demo on GitHub Pages is served under /<repo>/.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react(), tailwind()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
