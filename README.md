@@ -6,6 +6,8 @@ engine run every step with checkpoints, retries with backoff, idempotency keys a
 you can replay from the failed step. Ships with HTTP, Gemini, email, If, Transform and Delay nodes,
 plus connectors for the RAYZA CRM and RAYZA ERP APIs.
 
+[![Live demo](https://img.shields.io/badge/%E2%96%B6%20Live%20demo-open%20in%20browser-3b82f6?style=for-the-badge)](https://radmanbz.github.io/rayza-flow/)
+
 [![CI](https://github.com/RadmanBZ/rayza-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/RadmanBZ/rayza-flow/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)
 ![Fastify](https://img.shields.io/badge/Fastify-5-black)
@@ -13,8 +15,8 @@ plus connectors for the RAYZA CRM and RAYZA ERP APIs.
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-336791)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-green)
 
-> **Status:** feature-complete, runs locally with one command (`docker compose up`). Not hosted
-> publicly. The demo data is three weeks of run history for nine workflows of a fictional Muscat
+> **Status:** feature-complete, runs locally with one command (`docker compose up`).
+> **[Live demo](https://radmanbz.github.io/rayza-flow/)** on GitHub Pages, read-only (see [How the live demo works](#how-the-live-demo-works)). The demo data is three weeks of run history for nine workflows of a fictional Muscat
 > distributor, including real failures, retries, dead letters and replays, so every screen has
 > something honest to show.
 
@@ -170,6 +172,22 @@ the editor and charts into lazy chunks.
   append-only triggers.
 - CI runs lint, typecheck, all tests, a migration drift check, a 7-day seed, the production build and
   the Docker image on every push.
+
+## How the live demo works
+
+The [live demo](https://radmanbz.github.io/rayza-flow/) is free to host because it has no server.
+`VITE_DEMO=1` builds the SPA with an adapter at the API boundary that answers from a snapshot of real API
+responses (`apps/web/src/lib/demo.ts`):
+
+- reads come from the snapshot; run logs replay through a stand-in `EventSource` at a readable pace;
+- **Test run** in the editor replays the workflow's latest recorded run, and the editor stays fully playable
+  (draft autosave is a no-op), while publish, replay and other writes show a read-only notice;
+- deep links work through a `404.html` fallback with the router's basename.
+
+Nothing about the product code is forked for the demo: the same UI is built with a demo flag, and a small
+adapter at the API boundary answers from the snapshot. To refresh it, run the stack locally with the seed and
+`pnpm --filter @rayza-flow/web demo:record`, which signs in, crawls every page, tab and linked record in a real browser and writes
+`apps/web/public/demo-data`. The [Live demo workflow](.github/workflows/pages.yml) builds and deploys it on every push to `main`.
 
 ## Project layout
 
